@@ -26,9 +26,7 @@ export const Navbar = () => {
         <div>
           {/* Desktop Header */}
           <div className="flex items-center justify-between px-4 gap-4">
-            {/* Logo */}
-            <div onClick={openLeftSidebar} className="flex items-center gap-3 p-2 hover:bg-muted cursor-pointer">
-              {/* mobile toggle */}
+            <div onClick={openLeftSidebar} className="flex items-center gap-1.5 p-2 hover:bg-muted active:bg-muted cursor-pointer">
               <Menu size={18} />
             </div>
 
@@ -83,9 +81,9 @@ export const Navbar = () => {
                     <div className="flex gap-2">
                       <Link
                         to={"/auth/login"}
-                        className="flex rounded-md text-sm items-center gap-1 px-4 py-1 pb-1.5 rounde bg-linear-to-bl from-blue-600 to-purple-500 text-background"
+                        className="flex rounded-full text-sm items-center gap-1 px-4 py-1 pb-1.5 rounde bg-black text-background"
                       >
-                        Get started
+                        Signin
                       </Link>
                     </div>
                   )}
