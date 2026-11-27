@@ -71,10 +71,10 @@ const PostCard = ({ post }) => {
     <article className="transition-all cursor-pointer duration-200 rounded-xl overflow-hidden hover:bg-gray-100/50 dark:hover:bg-neutral-800 p-3 border border-border">
       {/* Header */}
       <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-2">
+        <Link to={`/users/${post.user?._id}`} className="flex items-center gap-2">
           <div className="border border-border w-5 flex items-center justify-center h-5 rounded-full"></div>
           <p>{post.user.name}</p>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-2">
           <button className="px-3 py-1 bg-gray-800 text-white text-xs rounded-full">Follow</button>
