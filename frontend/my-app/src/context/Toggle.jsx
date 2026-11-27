@@ -5,8 +5,8 @@ export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <button onClick={toggleTheme} className="w-full flex gap-2 items-center hover:bg-muted transition-colors">
-      {theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
+    <button onClick={toggleTheme} className="w-full flex gap-1 items-center hover:bg-muted transition-colors">
+      {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
     </button>
   );
 }

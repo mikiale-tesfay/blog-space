@@ -20,7 +20,7 @@ const ImageUpload = ({ onImageSelect, currentImage }) => {
       }
 
       // Validate file size (5MB max)
-      const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+      const MAX_SIZE = 10 * 1024 * 1024; // 5MB
       if (file.size > MAX_SIZE) {
         setError(`File size must be less than ${MAX_SIZE / (1024 * 1024)}MB`);
         return;
@@ -56,12 +56,12 @@ const ImageUpload = ({ onImageSelect, currentImage }) => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className="w-full mx-auto">
       <div className="">
         {preview ? (
           <div className="relative group">
             <div className="relative">
-              <img src={preview} alt="Preview" className="w-full h-64 object-cover rounded-lg shadow-md" />
+              <img src={preview} alt="Preview" className="w-full object-cover rounded-lg shadow-md" />
               <div className="absolute inset-0  bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 rounded-lg flex items-center justify-center">
                 <button
                   type="button"
@@ -74,7 +74,7 @@ const ImageUpload = ({ onImageSelect, currentImage }) => {
             </div>
           </div>
         ) : (
-          <div className="text-center">
+          <div className="">
             <input
               type="file"
               name="image"
@@ -84,9 +84,18 @@ const ImageUpload = ({ onImageSelect, currentImage }) => {
               className="hidden"
               id="imageInput"
             />
-            <label htmlFor="imageInput" className="cursor-pointer block">
-              <Upload />
-            </label>
+            <div
+              htmlFor="imageInput"
+              className="cursor-pointer w-full h-30 bg-gray-50 rounded-xl border border-border flex items-center justify-center"
+            >
+              <label
+                htmlFor="imageInput"
+                type="button"
+                className="bg-gray-300 px-3 py-1 text-sm border border-gray-400 dark:border-gray-500 rounded-full cursor-pointer"
+              >
+                Add Image
+              </label>
+            </div>
           </div>
         )}
         {error && (

@@ -1,15 +1,13 @@
 import Class from "../models/class.js";
-import Subject from "../models/curricullum/Subject.js";
 import Group from "../models/groupModel.js";
 import Quiz from "../models/quizModel.js";
 import Student from "../models/students.js";
-import Teacher from "../models/teachers.js";
 
 export const createClass = async (req, res) => {
   try {
-    const { department, section } = req.body;
-    if (!department || !section) {
-      return res.status(400).json({ message: "please include department and section of the class" });
+    const { department, name } = req.body;
+    if (!department || !name) {
+      return res.status(400).json({ message: "please include name and department of the class" });
     }
 
     if (req.user.role === "student") {
@@ -17,10 +15,11 @@ export const createClass = async (req, res) => {
     }
 
     const newClass = await Class.create({
+      teacher: req.user?._id,
       department,
-      section,
+      name,
     });
-    await newClass.populate("subjects", "name");
+    await newClass.populate("name");
 
     res.status(200).json({ message: "Class created successfully" });
   } catch (error) {
@@ -45,15 +44,12 @@ export const getClass = async (req, res) => {
 export const getTeacherClasses = async (req, res) => {
   try {
     const teacherId = req.user._id;
-    console.log(teacherId);
-    const teacher = await Teacher.findOne({ accountId: teacherId });
 
-    if (!teacher) {
-      return res.status(404).json({ message: "Teacher not found" });
-      console.log("teacher not found");
+    if (!teacherId) {
+      return res.status(404).json({ message: "Teacher ID Missing" });
     }
 
-    const classes = await Class.find({ _id: { $in: teacher.classes } });
+    const classes = await Class.find({ teacher: teacherId });
 
     res.status(200).json({ classes });
   } catch (error) {
@@ -63,8 +59,12 @@ export const getTeacherClasses = async (req, res) => {
 };
 
 export const getClasses = async (req, res) => {
-  const classes = await Class.find().populate("subjects", "name");
-  res.status(200).json({ classes });
+  try {
+    const classes = await Class.find();
+    res.status(200).json({ classes });
+  } catch (error) {
+    console.log(error);
+  }
 };
 
 // ******* GROUPS ******* //

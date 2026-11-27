@@ -27,7 +27,7 @@ const Resources = () => {
   const navigate = useNavigate();
   const { subjectId } = useParams();
   const [popup, setPopup] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(window.innerWidth > 600 ? true : false);
   const [uploadModal, setUploadModal] = useState(false);
   const [updateModal, setUpdateModal] = useState(false);
 
@@ -161,7 +161,7 @@ const Resources = () => {
       <div className="flex flex-col md:items-start md:flex-row">
         {/* Left Sidebar: Chapters & Topics */}
         <aside
-          className={`${mobileMenuOpen ? "w-full sm:w-[60%]" : "w-0"} transition-all duration-200 md:top-16 z-50 fixed top-0 left-0 h-[calc(100vh-64px)] overflow-hidden bg-white shadow-sm  md:max-w-80 md:border-r border-gray-200 md:sticky dark:bg-slate-900`}
+          className={`${mobileMenuOpen ? "w-full sm:w-[60%] max-w-90" : "w-0"} transition-all duration-200 md:top-16 z-50 fixed top-0 left-0 h-[calc(100vh-64px)] overflow-hidden bg-white shadow-sm  md:max-w-80 md:border-r border-gray-200 md:sticky dark:bg-slate-900`}
         >
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2 p-4 text-sm font-bold text-slate-900 dark:text-white">

@@ -5,7 +5,7 @@ const AssignRoles = () => {
   const [role, setRole] = useState("");
 
   const handleSubmit = async () => {
-    const res = await API.post(`/api/users/change-role`, { role });
+    await API.post(`/api/users/change-role`, { role });
   };
 
   return (

@@ -11,6 +11,7 @@ const studentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Class",
     },
+
     group: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Group",

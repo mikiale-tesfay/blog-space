@@ -2,19 +2,14 @@ import mongoose from "mongoose";
 
 const classSchema = mongoose.Schema(
   {
-    // teachers: [{
-    //   type: mongoose.Schema.Types.ObjectId,
-    //   ref: "Teacher",
-    //   required: true,
-    // }],
-    section: String,
+    teacher: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Teacher",
+      required: true,
+    },
+
+    name: String,
     department: String,
-    subjects: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Subject",
-      },
-    ],
   },
   { timestamps: true },
 );

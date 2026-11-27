@@ -57,7 +57,7 @@ const TextEditor = ({ value, onChange }) => {
       attributes: {
         // 4. Added styling hooks for your new headings, links, and images
         class:
-          "prose max-w-none min-h-[250px]  w-full px-4 py-2 text-sm bg-background border border-border border-t-0 rounded-b-lg focus:outline-none transition-all duration-200 disabled:opacity-100 disabled:cursor-not-allowed " +
+          "prose max-w-none min-h-[250px] w-full px-4 text-sm bg-background rounded-b-lg focus:outline-none transition-all duration-200 disabled:opacity-100 disabled:cursor-not-allowed" +
           "[&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-lg [&_h3]:font-bold [&_h4]:text-base [&_h4]:font-bold [&_h5]:text-sm [&_h5]:font-bold " +
           "[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 " +
           "[&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:p-1 [&_blockquote]:rounded [&_blockquote]:bg-muted [&_blockquote]:italic " +
@@ -99,8 +99,13 @@ const TextEditor = ({ value, onChange }) => {
 
   return (
     <div className="w-full">
+      {/* Editor Surface */}
+      <div className="bg-background">
+        <EditorContent editor={editor} />
+      </div>
+
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-linear-to-r from-indigo-200 to-purple-200 via-yellow-100 border border-border  rounded-t-lg">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-background border border-border">
         {/* Inline Formatting */}
         <ToggleButton onClick={() => editor.chain().focus().toggleBold().run()} isActive={editor.isActive("bold")}>
           <Bold size={16} />
@@ -150,11 +155,6 @@ const TextEditor = ({ value, onChange }) => {
         <ToggleButton onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive("blockquote")}>
           <Quote size={16} className="dark:text-white" />
         </ToggleButton>
-      </div>
-
-      {/* Editor Surface */}
-      <div className="bg-background">
-        <EditorContent editor={editor} />
       </div>
     </div>
   );

@@ -88,20 +88,8 @@ const HomePage = () => {
                 className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                      <BookOpen className="h-5 w-5" />
-                    </div>
-                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Subject</span>
-                  </div>
-
-                  <h3 className="mt-4 text-lg font-bold text-slate-800 transition-colors group-hover:text-primary">{sub.name}</h3>
+                  <h3 className="mt-4 text-lg font-bold text-slate-800 transition-colors">{sub.name}</h3>
                   {sub.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{sub.description}</p>}
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold text-primary">
-                  <span>Explore Coursework</span>
-                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </div>
               </Link>
             ))}

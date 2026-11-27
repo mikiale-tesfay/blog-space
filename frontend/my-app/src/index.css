@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&family=Georama:ital,wght@0,100..900;1,100..900&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Science+Gothic:wght@100..900&family=Vampiro+One&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
@@ -8,6 +10,9 @@
 }
 
 @theme {
+  /* --font-display: "Science Gothic", sans-serif; */
+  --font-display: "Work Sans", sans-serif;
+
   /* ===== COLORS ===== */
   --color-background: var(--bg);
   --color-foreground: var(--text);
@@ -103,8 +108,8 @@
   --accent-hover: #059669;
   --accent-active: #047857;
 
-  --muted: #e0e0e0;
-  --muted-hover: #e2e8f0;
+  --muted: #f8f8f8;
+  --muted-hover: #4285dd;
   --muted-active: #cbd5e1;
 
   --card: #fefefe;

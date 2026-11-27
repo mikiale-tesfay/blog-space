@@ -12,7 +12,6 @@ import {
   UserPlus,
   BookOpen,
   Calendar,
-  Settings,
   MoreVertical,
   Download,
   PieChart,

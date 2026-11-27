@@ -16,13 +16,10 @@ import {
   MoreVertical,
   Filter,
   Search,
-  ChevronDown,
-  ChevronRight,
   FolderOpen,
   ClipboardList,
   Zap,
   Star,
-  TrendingUp,
   AlertCircle,
 } from "lucide-react";
 

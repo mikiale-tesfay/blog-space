@@ -1,5 +1,4 @@
-import Subject from "../models/curricullum/Subject.js";
-import Student from "../models/students.js";
+import Class from "../models/class.js";
 import Teacher from "../models/teachers.js";
 import User from "../models/userModel.js";
 
@@ -125,18 +124,12 @@ export const assignSubject = async (req, res) => {
 
 export const getTeacherSubject = async (req, res) => {
   try {
-    // // Authorization
-    // if (!req.user || req.user.role !== "admin") {
-    //   return res.status(403).json({
-    //     message: "Access denied. Only admins can assign subjects.",
-    //   });
-    // }
-
     const teacher = await Teacher.findOne({ accountId: req.user._id }).populate("subectId", "name");
+    const classes = await Class.find({});
 
     res.status(200).json({
       success: true,
-      subjects,
+      teacher,
     });
   } catch (error) {
     console.error("Error assigning subject:", error);

@@ -17,7 +17,7 @@ import { checkLikeStatus } from "../controllers/likesController.js";
 
 // parent route: /api/posts
 postsRouter.get("/", getPosts);
-postsRouter.get("/recents", getRecentPosts);
+postsRouter.get("/recent", getRecentPosts);
 postsRouter.get("/following-posts", protect, getFollowingPosts);
 postsRouter.post("/check-like-status", protect, checkLikeStatus);
 postsRouter.get("/:id", getSinglePost);

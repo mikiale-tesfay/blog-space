@@ -1,29 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../../api/Axios";
-import {
-  Clock3,
-  CalendarDays,
-  Loader2,
-  Bookmark,
-  MessageSquare,
-  Share2,
-  HeartPlus,
-  EllipsisVertical,
-  ArrowLeft,
-  User,
-  Tag,
-  Eye,
-  ThumbsUp,
-  Share,
-  BookOpen,
-  MessageCircle,
-  Heart,
-} from "lucide-react";
+import { Loader2, Bookmark, MessageSquare, RefreshCw, MessageCircle, Share, ArrowLeft, BookOpen, Bold, Italic } from "lucide-react";
+
 import DotLoader from "@/components/Loaders/DotLoader";
 import { useAuthStore } from "@/store/useAuthStore";
 import Navbar from "@/components/Navbar";
 import LikeBtn from "@/components/LikeBtn";
+import LeftSidebar from "@/components/layout/LeftSidebar";
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -31,10 +15,10 @@ const PostDetail = () => {
   const { logged_in_User } = useAuthStore();
 
   const [post, setPost] = useState(null);
-  const [userPosts, setUserPosts] = useState([]);
+  const [recentPosts, setRecentPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
+  const [isFocused, setIsFocused] = useState(false);
 
   // Fetch post
   useEffect(() => {
@@ -42,8 +26,7 @@ const PostDetail = () => {
       setLoading(true);
       try {
         const res = await API.get(`/api/posts/${id}`);
-        setPost(res.data);
-        setLikeCount(res.data.num_likes?.length || 0);
+        setPost(res.data.post);
         setIsBookmarked(res.data.bookmarks?.includes(logged_in_User?._id) || false);
       } catch (error) {
         console.error("Failed to fetch post:", error);
@@ -55,24 +38,22 @@ const PostDetail = () => {
     fetchPost();
   }, [id, logged_in_User?._id]);
 
-  const authorId = post?.user?._id;
-
-  // Fetch user posts
+  // Fetch Recent posts
   useEffect(() => {
-    if (!authorId) return;
-
-    const fetchUserPosts = async () => {
+    const fetchPosts = async () => {
+      setLoading(true);
       try {
-        const res = await API.get(`/api/posts/users/${authorId}`);
-        setUserPosts(res.data.posts || []);
-      } catch (err) {
-        console.error("Failed to fetch author posts:", err);
-        setUserPosts([]);
+        const res = await API.get(`/api/posts/recent`);
+        setRecentPosts(res.data.posts);
+      } catch (error) {
+        console.error("Failed to fetch post:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
-    fetchUserPosts();
-  }, [authorId]);
+    fetchPosts();
+  }, []);
 
   // Comment Controller
   const [commentContent, setCommentContent] = useState("");
@@ -189,26 +170,29 @@ const PostDetail = () => {
   }
 
   return (
-    <>
+    <div className="font-display">
       <Navbar />
-      <div className="relative flex justify-center gap-8 px-4 mx-auto max-w-7xl">
+      <div className="relative flex justify-center">
+        <aside>
+          <LeftSidebar />
+        </aside>
         {/* Main Content */}
-        <div className="flex-1 max-w-3xl pt-5 mx-auto mb-1 max-sm:px-3">
+        <div className="relative flex-1 max-w-3xl pt-5 mx-auto mb-1 max-md:px-3">
           <main className="justify-end flex-1">
             <div>
               <button
                 onClick={() => navigate(-1)}
-                className="flex items-center gap-2 px-4 py-2 mb-5 transition-colors border rounded-lg dark:border-gray-700 hover:bg-muted"
+                className="items-center gap-2 px-4 hidden py-2 mb-5 transition-colors border rounded-lg border-border bg-muted hover:bg-gray-300 "
               >
                 <ArrowLeft size={18} /> Back
               </button>
             </div>
 
             {/* Header */}
-            <div className="pb-5 mb-5 border-b border-border">
+            <div className="">
               {/* Author info */}
-              <div className="flex items-center gap-3 mb-4">
-                <div className="flex items-center justify-center w-12 h-12 text-lg font-bold text-white bg-blue-400 rounded-full">
+              <div className="flex items-center gap-3 mb-1">
+                <div className="flex items-center justify-center w-8 h-8 text-lg font-bold text-white bg-blue-400 rounded-full">
                   {post.user?.name?.charAt(0) || "U"}
                 </div>
                 <div>
@@ -217,7 +201,13 @@ const PostDetail = () => {
                 </div>
               </div>
 
-              <h1 className="pb-5 text-3xl font-bold capitalize leading-15 lg:text-5xl max-sm:mb-2">{post.title || "Untitled Post"}</h1>
+              <h1 className="mt-10 mb-3 text-lg md:text-2xl font-semibold capitalize max-sm:mb-2">{post.title}</h1>
+
+              {post.image && (
+                <div className="aspect-video mt-5">
+                  <img src={post?.image.url} alt="" className="w-full h-full object-cover rounded-2xl" />
+                </div>
+              )}
 
               {/* Tags */}
               {post.tags && post.tags.length > 0 && (
@@ -237,36 +227,111 @@ const PostDetail = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-6 py-6 mt-6 border-t border-border">
+            <div className="flex items-center gap-3 rounded bg-background">
               <LikeBtn postId={post._id} initialLikeCount={post.num_likes} />
 
+              {/* Comments */}
+              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 text-sm font-medium">
+                <MessageCircle size={17} strokeWidth={1.5} />
+                <span>{comments.length}</span>
+              </button>
+
+              {/* Repost */}
+              <button className="flex items-center justify-center p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900">
+                <RefreshCw size={18} strokeWidth={2} />
+              </button>
+
+              {/* Save */}
               <button
                 onClick={handleBookmark}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  isBookmarked ? "text-blue-500 bg-blue-50 dark:bg-blue-950/20" : "hover:bg-muted"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors text-sm font-medium ${
+                  isBookmarked ? "text-blue-600 bg-blue-50 hover:bg-blue-100" : "text-gray-900 bg-gray-100 hover:bg-gray-200"
                 }`}
               >
-                <Bookmark size={20} className={isBookmarked ? "fill-blue-500" : ""} />
+                <Bookmark size={18} strokeWidth={2} className={isBookmarked ? "fill-blue-600" : ""} />
                 <span className="max-sm:hidden">Save</span>
               </button>
 
-              <button onClick={handleShare} className="flex items-center gap-2 px-4 py-2 transition-colors rounded-lg hover:bg-muted">
-                <Share2 size={20} />
+              {/* Share */}
+              <button
+                onClick={handleShare}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 text-sm font-medium"
+              >
+                <Share size={18} strokeWidth={2} />
                 <span className="max-sm:hidden">Share</span>
-              </button>
-
-              <button className="flex items-center gap-2 px-4 py-2 transition-colors rounded-lg hover:bg-muted">
-                <MessageSquare size={20} />
-                <span>
-                  {comments.length} <span className="max-sm:hidden">comments</span>
-                </span>
               </button>
             </div>
 
             {/* Comment Section */}
             <div className="mt-8">
+              {/* Write comment */}
+              <section className="pt-6 border-t border-border">
+                <form onSubmit={submitComment} className="w-full">
+                  {/* User Header (Optional, to match your screenshot) */}
+                  <h2 className="pl-1 text-lg font-semibold mb-3">Join Conversation</h2>
+
+                  {/* The expanding container */}
+                  <div
+                    className={`bg-gray-50 dark:bg-gray-900 rounded-lg transition-all duration-200 flex flex-col border border-border ${
+                      isFocused ? "dark:border-gray-700 p-3" : ""
+                    }`}
+                  >
+                    <textarea
+                      name="comment"
+                      id="comment"
+                      placeholder="What is your comment?"
+                      value={commentContent}
+                      onChange={(e) => setCommentContent(e.target.value)}
+                      onFocus={() => setIsFocused(true)}
+                      // Use h-10 when blurred, and h-32 when focused
+                      className={`w-full bg-transparent outline-none resize-none transition-all duration-200 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 ${
+                        isFocused ? "field-sizing-content resize-none max-h-100 " : "h-10 px-3 pt-2"
+                      }`}
+                    />
+
+                    {/* Toolbar and Buttons (Only show when focused) */}
+                    {isFocused && (
+                      <div className="flex items-center justify-between mt-2 pt-2">
+                        {/* Formatting Icons */}
+                        <div className="flex items-center gap-4 text-gray-500 px-1">
+                          <button type="button" className="hover:text-black dark:hover:text-white transition-colors">
+                            <Bold size={18} strokeWidth={2.5} />
+                          </button>
+                          <button type="button" className="hover:text-black dark:hover:text-white transition-colors">
+                            <Italic size={18} strokeWidth={2.5} />
+                          </button>
+                          <button type="button" className="hover:text-black dark:hover:text-white transition-colors">
+                            <Link size={18} strokeWidth={2.5} />
+                          </button>
+                        </div>
+
+                        {/* Cancel and Respond Buttons */}
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsFocused(false);
+                              setCommentContent("");
+                            }}
+                            className="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-2 py-1"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={sendingComment || !commentContent.trim()}
+                            className="bg-gray-800 dark:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-1.5 rounded-full hover:bg-gray-500 transition-colors flex items-center justify-center"
+                          >
+                            {sendingComment ? <Loader2 size={16} className="animate-spin" /> : "Respond"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </form>
+              </section>
               <section className="pb-5">
-                <h2 className="mb-5 text-lg font-medium">Responses ({comments.length})</h2>
+                <h2 className="mb-5 mt-20 text-lg font-bold">Responses ({comments.length})</h2>
                 {fetchingComments ? (
                   <div className="flex flex-col gap-1">
                     <p className="w-full h-6 max-w-100 bg-muted animate-shimmer"></p>
@@ -298,91 +363,12 @@ const PostDetail = () => {
                   </div>
                 )}
               </section>
-
-              {/* Write comment */}
-              <section className="pt-6 border-t border-border">
-                <h2 className="mb-3 text-xl italic font-medium">Leave your comment</h2>
-
-                <form onSubmit={submitComment} className="space-y-3">
-                  <textarea
-                    type="text"
-                    name="comment"
-                    id="comment"
-                    placeholder="What is your opinion..."
-                    value={commentContent}
-                    onChange={(e) => setCommentContent(e.target.value)}
-                    className="w-full h-32 p-3 transition-all border rounded-lg outline-none border-border"
-                  />
-                  <button
-                    disabled={sendingComment || !commentContent.trim()}
-                    className={`block bg-linear-to-b ${sendingComment || !commentContent.trim() ? "bg-muted dark:bg-gray-900 text-gray-700 cursor-not-allowed" : "bg-blue-500 hover:shadow-lg text-white"} px-4 py-3 w-full rounded-lg transition-all`}
-                  >
-                    {sendingComment ? (
-                      <div className="flex items-center justify-center gap-1">
-                        <Loader2 size={14} className="animate-spin" />
-                        Posting...
-                      </div>
-                    ) : (
-                      "Send Comment"
-                    )}
-                  </button>
-                </form>
-              </section>
             </div>
-
-            {/* More by this user */}
-            {userPosts.length > 1 && (
-              <div className="px-2 pt-10 pb-5 mt-8 border-t border-border">
-                <h2 className="flex items-center gap-1 mb-4 text-2xl font-bold">
-                  More by <span className="">{post.user?.name?.split(" ")[0]}</span>
-                </h2>
-
-                <div className="space-y-2">
-                  {userPosts
-                    .filter((p) => p._id !== id)
-                    .slice(0, 3)
-                    .map((p) => (
-                      <div className="p-4 border rounded-lg border-border bg-card dark:border-gray-800">
-                        <Link to={`/posts/${p._id}`} className="block">
-                          <h3 className="text-lg font-bold transition line-clamp-2">{p.title}</h3>
-                          <p className="mt-2 text-gray-500 line-clamp-3">{p.content?.replace(/<[^>]*>/g, "")}</p>
-                        </Link>
-
-                        {/* Post Meta */}
-                        <div className="flex items-center justify-between pt-3 mt-4 border-t border-gray-100 dark:border-gray-900">
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <Heart size={14} className="text-red-400" />
-                              {p.num_likes || 0}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <MessageCircle size={14} className="text-blue-400" />
-                              {p.num_comments || 0}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Eye size={14} className="text-purple-400" />
-                              {p.views || 0}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-
-                {userPosts.length > 3 && (
-                  <div className="mt-3 text-center">
-                    <Link to={`/users/${post.user._id}`} className="text-blue-500 underline">
-                      see all {userPosts.length} posts
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
           </main>
         </div>
 
         {/* Right Sidebar */}
-        <aside className="hidden lg:block w-80 pt-7 h-fit">
+        <aside className="hidden lg:block w-90 pt-5 px-3">
           <div className="space-y-6">
             {/* About the Post Card */}
             <div className="p-5 border rounded-xl border-border bg-card">
@@ -427,50 +413,46 @@ const PostDetail = () => {
               </div>
             </div>
 
-            {/* Stats */}
-            <div className="p-5 border rounded-xl border-border bg-card">
-              <h4 className="mb-3 text-sm font-semibold tracking-wider uppercase text-muted-foreground">Post Statistics</h4>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 text-center rounded-lg bg-muted/50">
-                  <p className="text-2xl font-bold">{post.views || 0}</p>
-                  <p className="text-xs text-muted-foreground">Views</p>
-                </div>
-                <div className="p-3 text-center rounded-lg bg-muted/50">
-                  <p className="text-2xl font-bold">{likeCount}</p>
-                  <p className="text-xs text-muted-foreground">Likes</p>
-                </div>
-                <div className="p-3 text-center rounded-lg bg-muted/50">
-                  <p className="text-2xl font-bold">{comments.length}</p>
-                  <p className="text-xs text-muted-foreground">Comments</p>
-                </div>
-                <div className="p-3 text-center rounded-lg bg-muted/50">
-                  <p className="text-2xl font-bold">{userPosts.length}</p>
-                  <p className="text-xs text-muted-foreground">Posts by author</p>
-                </div>
-              </div>
-            </div>
+            {/* Related Posts — main content column, below comments */}
+            <section className="mt-8">
+              <h2 className="text-xl font-semibold mb-3">Related posts</h2>
 
-            {/* Author Card */}
-            <div className="p-5 border rounded-xl border-border bg-card">
-              <h4 className="mb-3 text-sm font-semibold tracking-wider uppercase text-muted-foreground">About the Author</h4>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex items-center justify-center w-12 h-12 text-lg font-bold text-white bg-black rounded-full">
-                  {post.user?.name?.charAt(0) || "U"}
-                </div>
-                <div>
-                  <p className="font-semibold">{post.user?.name || "Anonymous"}</p>
-                  <p className="text-xs text-muted-foreground">@{post.user?.username || "user"}</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground line-clamp-3">{post.user?.bio || "Passionate writer sharing insights and stories."}</p>
-              <Link to={`/users/${post.user?._id}`} className="block w-full mt-3 text-sm text-center text-blue-500 hover:underline">
-                View Profile →
-              </Link>
-            </div>
+              <ul className="space-y-2">
+                {recentPosts?.length ? (
+                  recentPosts.map((p) => (
+                    <li key={p._id}>
+                      <Link
+                        to={`/posts/${p._id}`}
+                        className="block rounded-lg bg-muted px-4 py-3  hover:bg-muted transition-colors border border-border"
+                      >
+                        {/* meta row */}
+                        <p className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                          <span className="h-5 w-5 rounded-full bg-gray-300 grid place-items-center text-[10px] uppercase">
+                            {p.user?.name?.[0] ?? "?"}
+                          </span>
+
+                          <span>{p.user?.name}</span>
+                          <span>·</span>
+                          <span>r/web dev</span>
+                        </p>
+
+                        {/* title */}
+                        <h3 className="text-base font-semibold text-foreground line-clamp-2">{p.title}</h3>
+
+                        {/* real excerpt, not lorem */}
+                        {p.excerpt && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p?.excerpt}</p>}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <li className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">No related posts yet.</li>
+                )}
+              </ul>
+            </section>
           </div>
         </aside>
       </div>
-    </>
+    </div>
   );
 };
 

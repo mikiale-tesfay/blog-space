@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { API } from "../../api/Axios";
 import ImageUpload from "../../components/ImageUpload";
 import TextEditor from "@/components/TextEditor"; // Import your new editor component
-import { CornerRightDownIcon, Loader2 } from "lucide-react";
-import ParticleBackground from "@/components/animations/DotsAnimation";
+import { Loader2 } from "lucide-react";
+import Navbar from "@/components/Navbar";
 
 const CreatePost = ({ onPostCreated }) => {
   const [title, setTitle] = useState("");
@@ -77,122 +77,107 @@ const CreatePost = ({ onPostCreated }) => {
   };
 
   return (
-    <div className="relative min-h-screen px-2 py-3 pb-8 mt-10 sm:px-6 lg:px-8">
-      {/* <ParticleBackground /> */}
-      <div className="max-w-3xl mx-auto">
-        <div className="overflow-hidden rounded-lg border-border ">
-          {/* Header */}
-          <div className="px-6 py-4 text-center dark:bg-gray-800">
-            <h2 className="text-2xl font-bold ">Create New Post</h2>
-            <p className="mt-1 font-medium text-gray-600 text">Share your thoughts with the community</p>
-          </div>
+    <>
+      <Navbar />
+      <div className="relative min-h-screen px-2 py-3 pb-8 mt-10 sm:px-6 lg:px-8">
+        {/* <ParticleBackground /> */}
+        <div className="max-w-3xl mx-auto">
+          <div className="overflow-hidden rounded-lg border-border ">
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="px-1 py-6 space-y-6">
+              {/* Title Input */}
+              <div className="">
+                <textarea
+                  rows="1"
+                  id="title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Post Title"
+                  className="field-sizing-content resize-none max-h-24 overflow-y-auto w-full outline-none placeholder:text-gray-900 placeholder:text-xl placeholder:font-semibold text-xl font-bold"
+                  required
+                  disabled={loading}
+                />
+              </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="px-1 py-6 space-y-6">
-            {/* Title Input */}
-            <div className="space-y-2">
-              <label htmlFor="title" className="block text-sm font-medium">
-                Title <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter a catchy title..."
-                className="w-full px-4 py-2 transition-all duration-200 border rounded-lg outline-none border-border focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                required
-                disabled={loading}
-              />
-            </div>
+              {/* Image */}
+              <ImageUpload onImageSelect={setImage} currentImage={null} disabled={loading} />
 
-            {/* Content Rich Text Editor (Swapped with textarea) */}
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
-                Content <span className="text-red-500">*</span>
-              </label>
-
+              {/* Content - Rich Text Editor */}
               <TextEditor value={content} onChange={setContent} disabled={loading} />
-            </div>
 
-            {/* Category Select */}
-            <div>
-              <label className="mb-1 text-xl font-bold">Category</label>
-              <select
-                name="category"
-                id="category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full p-2 mt-1 border rounded border-border"
-                disabled={loading}
-              >
-                <option value="">Select Category</option>
-                <option value="Technology">Technology</option>
-                <option value="Business">Business</option>
-                <option value="Travel">Travel</option>
-                <option value="Food">Food</option>
-                <option value="Health">Health</option>
-                <option value="Sports">Sports</option>
-                <option value="Lifestyle">Lifestyle</option>
-                <option value="Photography">Photography</option>
-                <option value="Music">Music</option>
-                <option value="Art">Art</option>
-                <option value="Fashion">Fashion</option>
-                <option value="Science">Science</option>
-                <option value="Environment">Environment</option>
-                <option value="Education">Education</option>
-                <option value="Politics">Politics</option>
-              </select>
-            </div>
-
-            {/* Image Upload Component */}
-
-            <div className="items-center gap-2 ">
-              <label className="block mb-3 text-lg font-medium text-gray-700">
-                Upload Cover Image <span className="text-red-500">*</span>
-              </label>
-              <div className="inline-block gap-2 p-3 border border-blue-400 rounded-md ">
-                <ImageUpload onImageSelect={setImage} currentImage={null} disabled={loading} />
+              {/* Category Select */}
+              <div>
+                <label className="mb-1 text-xl font-bold">Category</label>
+                <select
+                  name="category"
+                  id="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full p-2 mt-1 border rounded border-border"
+                  disabled={loading}
+                >
+                  <option value="">Select Category</option>
+                  <option value="Technology">Technology</option>
+                  <option value="Business">Business</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Food">Food</option>
+                  <option value="Health">Health</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Lifestyle">Lifestyle</option>
+                  <option value="Photography">Photography</option>
+                  <option value="Music">Music</option>
+                  <option value="Art">Art</option>
+                  <option value="Fashion">Fashion</option>
+                  <option value="Science">Science</option>
+                  <option value="Environment">Environment</option>
+                  <option value="Education">Education</option>
+                  <option value="Politics">Politics</option>
+                </select>
               </div>
 
-              <p></p>
-            </div>
+              {/* Image Upload Component */}
 
-            {/* Error Message */}
-            {error && (
-              <div className="p-4 border-l-4 border-red-500 rounded-lg bg-red-50">
-                <p className="text-sm text-red-700">{error}</p>
+              <div className="items-center gap-2 ">
+                <p></p>
               </div>
-            )}
 
-            {/* Success Message */}
-            {success && (
-              <div className="p-4 border-l-4 border-green-500 rounded-lg bg-green-50">
-                <p className="text-sm text-green-700">Post created successfully!</p>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full px-4 py-3 font-semibold text-white transition-all duration-200 bg-black rounded-lg dark:bg-white dark:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <span className="flex items-center gap-0.5 justify-center ">
-                  <div className="w-5 h-5 border-b-2 border-blue-500 rounded-full animate-spin">
-                    <Loader2 size={15} />
-                  </div>
-                  Creating Post...
-                </span>
-              ) : (
-                "Create Post"
+              {/* Error Message */}
+              {error && (
+                <div className="p-4 border-l-4 border-red-500 rounded-lg bg-red-50">
+                  <p className="text-sm text-red-700">{error}</p>
+                </div>
               )}
-            </button>
-          </form>
+
+              {/* Success Message */}
+              {success && (
+                <div className="p-4 border-l-4 border-green-500 rounded-lg bg-green-50">
+                  <p className="text-sm text-green-700">Post created successfully!</p>
+                </div>
+              )}
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full px-4 py-3 font-semibold text-white transition-all duration-200 bg-black rounded-lg dark:bg-white dark:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <span className="flex items-center gap-0.5 justify-center ">
+                    <div className="w-5 h-5 border-b-2 border-blue-500 rounded-full animate-spin">
+                      <Loader2 size={15} />
+                    </div>
+                    Creating Post...
+                  </span>
+                ) : (
+                  "Create Post"
+                )}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

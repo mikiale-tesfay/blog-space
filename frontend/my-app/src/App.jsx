@@ -53,10 +53,11 @@ import SSettings from "./pages/studentDashboard/SSettings";
 import SChat from "./pages/studentDashboard/SChat";
 import SNotifications from "./pages/studentDashboard/SNotifications";
 import Chapters from "./pages/studentDashboard/Chapters";
+import TeacherDashboardOverview from "./pages/TeacherDashboard/TeacherDashboardOverview";
 
 const App = () => {
   return (
-    <div>
+    <div className="font-display">
       <AuthProvider>
         <BrowserRouter>
           <div className="">
@@ -74,8 +75,9 @@ const App = () => {
               <Route path="/teacher/select" element={<SelectClass />} />
 
               {/* TEACHER DASHBOARD */}
+              <Route path="/teacher-homepage" element={<TeacherHomePage />} />
               <Route path="/teacher-dashboard" element={<TeacherDashboard />}>
-                <Route path="" element={<TeacherHomePage />} />
+                <Route path="" element={<TeacherDashboardOverview />} />
                 <Route path="students" element={<TeacherHomePage />} />
                 <Route path="quizzes" element={<Quizzes />} />
                 <Route path="assessments" element={<Assessments />} />

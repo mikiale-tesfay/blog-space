@@ -19,9 +19,9 @@ export const createStudent = async (req, res) => {
     // check If User role is "user"
     const user = await User.findById(req.user._id);
 
-    if (user.role !== "user") {
-      return res.status(403).json({ message: "Only users can be registered as students" });
-    }
+    // if (user.role !== "user") {
+    //   return res.status(403).json({ message: "Only users can be registered as students" });
+    // }
 
     const student = await Student.create({
       accountId: req.user._id,
@@ -39,9 +39,9 @@ export const createStudent = async (req, res) => {
 };
 
 // GET CLASS STUDENTS
-export const getMystudents = async (req, res) => {
+export const getStudents = async (req, res) => {
   try {
-    const { classId } = req.params;
+    const { classId } = req.query;
     if (!classId)
       return res.status(400).json({
         message: "class ID is required",

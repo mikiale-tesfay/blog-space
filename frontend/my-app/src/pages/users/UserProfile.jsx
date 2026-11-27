@@ -342,57 +342,6 @@ const UserProfile = () => {
           {/* Posts Section */}
           <div className="mt-5 mb-2">
             <section className="items-start justify-start gap-3 md:flex">
-              {/* Left Sidebar - Stats Cards */}
-              <div className="sticky hidden p-4 mx-1 bg-white shadow-lg top-20 dark:bg-muted/50 min-w-80 rounded-xl md:block">
-                <h3 className="flex items-center gap-2 mb-4 text-lg font-bold">
-                  <TrendingUp size={18} className="text-blue-500" />
-                  Stats
-                </h3>
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
-                    <div className="flex items-center gap-2">
-                      <Heart size={16} className="text-red-500" />
-                      <span className="text-sm">Total Likes</span>
-                    </div>
-                    <span className="text-lg font-bold">{userPosts?.posts?.reduce((acc, post) => acc + (post.likes?.length || 0), 0) || 0}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
-                    <div className="flex items-center gap-2">
-                      <MessageCircle size={16} className="text-blue-500" />
-                      <span className="text-sm">Comments</span>
-                    </div>
-                    <span className="text-lg font-bold">{userPosts?.posts?.reduce((acc, post) => acc + (post.comments?.length || 0), 0) || 0}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
-                    <div className="flex items-center gap-2">
-                      <Eye size={16} className="text-purple-500" />
-                      <span className="text-sm">Total Views</span>
-                    </div>
-                    <span className="text-lg font-bold">{userPosts?.posts?.reduce((acc, post) => acc + (post.views || 0), 0) || 0}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-gradient-to-r from-amber-50 to-amber-100 dark:from-amber-950/30 dark:to-amber-900/30">
-                    <div className="flex items-center gap-2">
-                      <Award size={16} className="text-amber-500" />
-                      <span className="text-sm font-medium">Engagement</span>
-                    </div>
-                    <span className="font-bold text-amber-600 dark:text-amber-400">
-                      {userPosts?.count > 0
-                        ? Math.round(
-                            ((userPosts?.posts?.reduce((acc, post) => acc + (post.likes?.length || 0) + (post.comments?.length || 0), 0) || 0) /
-                              userPosts.count) *
-                              10,
-                          ) / 10
-                        : 0}
-                      %
-                    </span>
-                  </div>
-                </div>
-              </div>
-
               {/* Right bar - Posts */}
               <div className="w-full max-md:mt-5">
                 {/* Tab Navigation */}

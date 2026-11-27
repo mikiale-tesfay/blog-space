@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const RegisterStudent = () => {
-  const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
 
@@ -16,7 +15,7 @@ const RegisterStudent = () => {
     getClasses();
   }, []);
 
-  // Create teacher
+  // Create Student
   const register = async (e) => {
     e.preventDefault();
 
@@ -31,19 +30,6 @@ const RegisterStudent = () => {
     }
   };
 
-  // Get Students
-  useEffect(() => {
-    if (!selectedClass) return;
-    const getTeacher = async () => {
-      try {
-        const res = await API.get(`/api/students/${selectedClass}`);
-        setStudents(res.data.students);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    getTeacher();
-  }, [selectedClass]);
   return (
     <div className="max-w-5xl mx-auto px-3 pt-10">
       <form onSubmit={register} className="p-3 border m-3">
@@ -52,11 +38,11 @@ const RegisterStudent = () => {
             <div
               onClick={() => setSelectedClass(c._id)}
               key={c._id}
-              className="p-3 border border-border bg-white dark:bg-background rounded-md flex justify-between items-center"
+              className="p-3 cursor-pointer border border-border bg-white dark:bg-background rounded-md flex justify-between items-center"
             >
               <div>
                 <h2>{c.department}</h2>
-                <p>{c.section}</p>
+                <p>{c.name}</p>
               </div>
               {selectedClass === c._id ? <h2>✓</h2> : ""}
             </div>
@@ -66,23 +52,6 @@ const RegisterStudent = () => {
           Register
         </button>
       </form>
-
-      <h2 className="font-bold text-2xl mb-3 mt-10">Is This Your Class</h2>
-      {students.length === 0 ? (
-        <h2>No students found for this class</h2>
-      ) : (
-        <div>
-          {students?.map((s) => (
-            <div key={s._id} className="card py-2">
-              <Link to={`/teachers/${s._id}`}>
-                <h2>Name: {s.accountId?.name}</h2>
-                <h2>Email: {s.accountId?.email}</h2>
-                <h2>Subject: {s.role}</h2>
-              </Link>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

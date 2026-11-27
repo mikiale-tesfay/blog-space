@@ -1,28 +1,21 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import HomeLeftbar from "./HomeLeftbar";
-import HomeRightbar from "./HomeRightbar";
+
 import Navbar from "../Navbar";
-import { useToggleStore } from "@/store/toggle";
-import { X } from "lucide-react";
+import LeftSidebar from "./LeftSidebar";
+import RightSidebar from "./RightSidebar";
 
 const HomeLayout = () => {
-  const sidebarOpen = useToggleStore((s) => s.sidebarOpen);
-
   return (
-    <div className="bg-blue-50/50 dark:bg-background">
+    <div className="bg-background">
       <Navbar />
-      <div className="flex justify-between mx-auto">
-        <div className={`${sidebarOpen ? "relative max-md:absolute top-0 left-0 z-50 md:z-40" : "max-md:hidden"}`}>
-          <HomeLeftbar />
-        </div>
-        <div className="flex-1 px-0 sm:px-2 bg-blue-50/50 dark:bg-background">
+      <div className="flex justify-between items-start">
+        <LeftSidebar />
+        <div className="flex-1 px-0 bg-background">
           <Outlet />
         </div>
 
-        <div>
-          <HomeRightbar />
-        </div>
+        <RightSidebar />
       </div>
     </div>
   );

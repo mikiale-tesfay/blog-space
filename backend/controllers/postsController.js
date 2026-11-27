@@ -33,7 +33,7 @@ export const getSinglePost = async (req, res) => {
     if (!post) {
       return res.status(404).json({ msg: "post not found" });
     }
-    return res.json(post);
+    return res.json({ post });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -146,10 +146,10 @@ export const getRecentPosts = async (req, res) => {
     const posts = await Post.find().sort({ createdAt: -1 }).limit(4).populate("user", "name email profile_img");
 
     if (posts.length === 0) {
-      res.status(404).json({ msg: "No posts found" });
+      return res.status(404).json({ msg: "No posts found" });
     }
 
-    res.status(200).json(posts);
+    res.status(200).json({ posts });
   } catch (error) {
     console.log(error);
     res.status(500).json({ msg: "Server Error" });
