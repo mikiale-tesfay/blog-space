@@ -70,11 +70,9 @@ const PostCard = ({ post }) => {
   return (
     <article className="transition-all cursor-pointer duration-200 rounded-xl overflow-hidden hover:bg-gray-100/50 dark:hover:bg-neutral-800 p-3 border border-border">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
-          <div className="border w-5 flex items-center justify-center h-5 rounded-full">
-            <User size={10} />
-          </div>
+          <div className="border border-border w-5 flex items-center justify-center h-5 rounded-full"></div>
           <p>{post.user.name}</p>
         </div>
 
@@ -84,9 +82,10 @@ const PostCard = ({ post }) => {
           <EllipsisVertical className="text-gray-700 dark:text-gray-200" />
         </div>
       </div>
+
       <div className="">
         <Link to={`/posts/${post._id}`}>
-          <div className="p-3">
+          <div className="mb-2 mt-1">
             <h2 className="text-lg font-semibold  transition-colors line-clamp-3">{post.title}</h2>
           </div>
         </Link>
@@ -106,13 +105,13 @@ const PostCard = ({ post }) => {
           <LikeBtn postId={post._id} initialLikeCount={post.num_likes} />
 
           {/* Comments */}
-          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 text-sm font-medium">
+          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-muted hover:bg-gray-200 transition-colors text-sm font-medium">
             <MessageCircle size={17} strokeWidth={1.5} />
             <span>{10}</span>
           </button>
 
           {/* Repost */}
-          <button className="flex items-center justify-center p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900">
+          <button className="flex items-center justify-center p-2 rounded-full bg-gray-100 dark:bg-muted hover:bg-gray-200 transition-colors">
             <RefreshCw size={18} strokeWidth={2} />
           </button>
 
@@ -120,7 +119,7 @@ const PostCard = ({ post }) => {
           <button
             onClick={handleBookmark}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors text-sm font-medium ${
-              isBookmarked ? "text-blue-600 bg-blue-50 hover:bg-blue-100" : "text-gray-900 bg-gray-100 hover:bg-gray-200"
+              isBookmarked ? "text-blue-600 bg-blue-50 hover:bg-blue-100" : "bg-gray-100 dark:bg-muted hover:bg-gray-200"
             }`}
           >
             <Bookmark size={18} strokeWidth={2} className={isBookmarked ? "fill-blue-600" : ""} />
@@ -130,7 +129,7 @@ const PostCard = ({ post }) => {
           {/* Share */}
           <button
             onClick={() => handleShare()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 text-sm font-medium"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-muted hover:bg-gray-200 transition-colors text-sm font-medium"
           >
             <Share size={18} strokeWidth={2} />
             <span className="max-sm:hidden">Share</span>

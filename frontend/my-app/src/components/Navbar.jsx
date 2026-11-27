@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
-import { LogOut, Plus, User, X, Settings, Search, Menu, LayoutDashboard } from "lucide-react";
+import { LogOut, Plus, User, X, Settings, Search, Menu, LayoutDashboard, PlusCircle } from "lucide-react";
 import ThemeToggle from "@/context/Toggle";
 import { useToggleStore } from "@/store/toggle";
 
@@ -58,13 +58,16 @@ export const Navbar = () => {
                 <div className="flex items-center gap-1 group">
                   {user ? (
                     <div className="relative flex items-center gap-5 ml-1">
-                      <Link to="/create-post" className="px-4 py-2 text-sm font-medium text-white transition-colors bg-black rounded-full flex">
-                        <Plus size={16} />
+                      <Link
+                        to="/create-post"
+                        className="hidden px-4 py-2 text-sm font-medium text-white transition-colors bg-black rounded-full md:flex"
+                      >
+                        <Plus size={16} /> Post
                       </Link>
 
                       <button
                         onClick={() => setPopupOpened(!popupOpened)}
-                        className="hidden md:flex relative items-center justify-center transition rounded-full cursor-pointer"
+                        className="flex relative items-center justify-center transition rounded-full cursor-pointer"
                       >
                         {user.profile_img ? (
                           <div className="text-gray-500 rounded-full w-10 h-10 border-border border flex items-center justify-center">
@@ -136,6 +139,16 @@ export const Navbar = () => {
                         </Link>
                       )}
 
+                      {user && (
+                        <Link
+                          className="flex md:hidden items-center w-full gap-2 px-4 py-3 text-sm text-left cursor-pointer border-border hover:bg-muted active:bg-muted"
+                          to={"/create-post"}
+                        >
+                          <PlusCircle size={18} />
+                          Post
+                        </Link>
+                      )}
+
                       <Link
                         to={"/community"}
                         onClick={() => setPopupOpened(false)}
@@ -145,7 +158,7 @@ export const Navbar = () => {
                       </Link>
 
                       <div className="flex items-start w-full gap-3 p-2 rounded-b justify-star">
-                        <div className="flex items-center justify-between w-full border border-border px-3 rounded-lg">
+                        <div className="flex items-center justify-between w-full border border-border px-3 pb-1 rounded-lg">
                           <div>
                             <h2 className="mt-1 font-bold">{user?.name}</h2>
                             <p className="text-neutral-500 dark:text-gray-300 ml-1 text-xs">@{user?.email}</p>

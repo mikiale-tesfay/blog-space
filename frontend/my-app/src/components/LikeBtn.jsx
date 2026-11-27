@@ -52,13 +52,12 @@ const LikeBtn = ({ postId, initialLikeCount }) => {
       onClick={handleLikeToggle}
       disabled={isLoading}
       className={`
-        flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 p-2 sm:px-5 
-        transition-all duration-200 ease-in-out 
+        flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-muted hover:bg-gray-200 dark:hover:bg-muted/80 p-2 sm:px-5 active:scale-98 
         ${isLiked ? "" : ""}
         ${isLoading ? "opacity-50 cursor-not-allowed" : ""}
       `}
     >
-      <ThumbsUp size={16} className={`${isLiked ? "fill-red-600 text-red-500" : ""}`} />
+      <ThumbsUp size={16} className={`${isLiked ? "fill-foreground" : ""}`} />
       <span className="flex items-center gap-2 font-medium">{likeCount}</span>
       {isLoading && <div className="w-3.5 h-3.5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />}
     </button>
