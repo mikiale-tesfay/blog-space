@@ -1,24 +1,19 @@
 import React, { useState } from "react";
 import { API } from "../../api/Axios";
 import ImageUpload from "../../components/ImageUpload";
-import TextEditor from "@/components/TextEditor"; // Import your new editor component
+import TextEditor from "@/components/TextEditor";
 import { Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 
 const CreatePost = ({ onPostCreated }) => {
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState(""); // This will now store HTML strings
+  const [content, setContent] = useState(""); // This will store HTML strings
   const [category, setCategory] = useState("");
   const [image, setImage] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-
-  // Helper to strip HTML tags for character length/validation check
-  const isContentEmpty = (htmlString) => {
-    return !htmlString || htmlString.replace(/<[^>]*>/g, "").trim() === "";
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,19 +23,13 @@ const CreatePost = ({ onPostCreated }) => {
       return;
     }
 
-    // Updated validation to look through HTML wrapper tags
-    if (isContentEmpty(content)) {
-      setError("Please enter content");
-      return;
-    }
-
     setLoading(true);
     setError("");
     setSuccess(false);
 
     const formData = new FormData();
     formData.append("title", title.trim());
-    formData.append("content", content.trim()); // Sends the HTML rich text string
+    formData.append("content", content.trim());
     formData.append("category", category.trim());
     formData.append("image", image);
 
@@ -51,6 +40,7 @@ const CreatePost = ({ onPostCreated }) => {
         },
       });
 
+      // If res.success is true
       setTitle("");
       setContent(""); // Resets rich text editor
       setCategory("");
@@ -60,8 +50,6 @@ const CreatePost = ({ onPostCreated }) => {
       if (onPostCreated) {
         onPostCreated(response.data);
       }
-
-      setTimeout(() => setSuccess(false), 3000);
     } catch (error) {
       if (error.response) {
         setError(error.response.data?.message || "Failed to create post");

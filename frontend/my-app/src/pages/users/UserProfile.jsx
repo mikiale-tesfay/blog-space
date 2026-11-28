@@ -37,6 +37,7 @@ import DotLoader from "@/components/Loaders/DotLoader";
 import Footer from "@/components/Footer";
 import FollowBtn from "@/components/FollowBtn";
 import Navbar from "@/components/Navbar";
+import { PostCard } from "@/components/PostCard";
 
 const UserProfile = () => {
   const { id } = useParams();
@@ -49,7 +50,6 @@ const UserProfile = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState("posts");
 
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -89,18 +89,6 @@ const UserProfile = () => {
     };
     fetchPosts();
   }, [id]);
-
-  const deletePost = async (postId) => {
-    try {
-      await API.delete(`/api/posts/${postId}`);
-      setUserPosts((prev) => ({
-        ...prev,
-        posts: prev.posts.filter((p) => p._id !== postId),
-      }));
-    } catch {
-      setError("Delete failed");
-    }
-  };
 
   // Get Followers and followings
   useEffect(() => {
@@ -150,7 +138,6 @@ const UserProfile = () => {
 
   return (
     <div className="min-h-screen bg-background dark:bg-background">
-      <Navbar />
       {/* Followers/Following Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={closeModal}>
@@ -224,12 +211,12 @@ const UserProfile = () => {
 
       <div className="relative">
         {/* Profile Content */}
-        <div className="relative max-w-6xl mx-auto z-1 sm:px-4 lg:px-8">
+        <div className="relative max-w-4xl mx-auto z-1 sm:px-4 lg:px-8">
           {/* Profile Card */}
-          <div className="p-6 bg-white border shadow-lg border-border mt-18 dark:bg-muted/30 sm:rounded-xl md:p-8">
+          <div className="p-6 bg-white border border-border mt-18 dark:bg-muted/30 sm:rounded-xl md:p-8">
             <div className="flex flex-col items-center gap-6 md:flex-row md:items-start">
               {/* Avatar */}
-              <div className="relative -mt-16 rounded-full shadow-lg md:-mt-20">
+              <div className="relative rounded-full bg-background shadow-lg">
                 {user?.profile_img && user?.profile_img?.url ? (
                   <img
                     src={user?.profile_img?.url}
@@ -340,130 +327,34 @@ const UserProfile = () => {
           </div>
 
           {/* Posts Section */}
-          <div className="mt-5 mb-2">
+          <div className="mt-5 mb-2 px-3">
             <section className="items-start justify-start gap-3 md:flex">
-              {/* Right bar - Posts */}
               <div className="w-full max-md:mt-5">
-                {/* Tab Navigation */}
-                <nav className="sticky pt-2 pb-1 bg-background top-18">
-                  <div className="flex items-center justify-between gap-1 p-2 mx-1 mb-3 bg-white border rounded-lg top-20 border-primary/20 dark:bg-muted/50">
-                    <button
-                      onClick={() => setActiveTab("posts")}
-                      className={`px-6 py-3 text-sm font-medium transition-all rounded-lg relative ${
-                        activeTab === "posts" ? "text-indigo-600 bg-primary/10 shadow-sm" : "hover:bg-primary/10"
-                      }`}
-                    >
-                      <div className="flex items-center justify-center gap-2">
-                        <span>Posts</span>
-                        <span className="text-xs bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full">
-                          {userPosts?.count || 0}
-                        </span>
-                      </div>
-                    </button>
-
-                    <div>
-                      <ListFilter />
-                    </div>
-                  </div>
-                </nav>
-
                 {/* Posts Tab */}
-                {activeTab === "posts" && (
-                  <div>
-                    {error && <div className="px-4 py-3 mb-6 border rounded-lg bg-amber-50 border-amber-200 text-amber-700">{error}</div>}
 
-                    {userPosts?.count === 0 ? (
-                      <div className="py-12 text-center bg-gray-50 dark:bg-muted/30 rounded-xl">
-                        <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 rounded-full bg-muted">
-                          <Pencil size={32} className="text-muted-foreground" />
-                        </div>
-                        <p className="text-gray-500 dark:text-gray-400">No posts yet</p>
-                        {isOwner && (
-                          <Link to="/create-post" className="inline-block mt-3 font-medium text-indigo-600 hover:text-indigo-700">
-                            Create your first post →
-                          </Link>
-                        )}
+                <div>
+                  {error && <div className="px-4 py-3 mb-6 border rounded-lg bg-amber-50 border-amber-200 text-amber-700">{error}</div>}
+
+                  {userPosts?.count === 0 ? (
+                    <div className="py-12 text-center bg-gray-50 dark:bg-muted/30 rounded-xl">
+                      <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 rounded-full bg-muted">
+                        <Pencil size={32} className="text-muted-foreground" />
                       </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {userPosts?.posts.map((post) => (
-                          <div
-                            key={post._id}
-                            className="overflow-hidden transition-all duration-300 bg-white border group rounded-xl dark:bg-muted/50 hover:shadow-lg border-border"
-                          >
-                            {/* Post Header */}
-                            <div className="flex justify-between gap-3 p-4 border-b border-border">
-                              <div className="flex items-center gap-3">
-                                {user?.profile_img?.url ? (
-                                  <img src={user?.profile_img?.url} alt="" className="object-cover w-10 h-10 border rounded-full border-border" />
-                                ) : (
-                                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-linear-to-br from-blue-100 to-blue-200 dark:from-blue-900/50 dark:to-blue-800/50">
-                                    <CircleUserRound className="text-gray-500 dark:text-gray-400" size={24} />
-                                  </div>
-                                )}
-                                <div>
-                                  <p className="text-sm font-medium">{user?.name}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {new Date(post.createdAt).toLocaleDateString("en-US", {
-                                      month: "short",
-                                      day: "numeric",
-                                      year: "numeric",
-                                    })}
-                                  </p>
-                                </div>
-                              </div>
-                              <button className="p-1 transition-colors rounded-full hover:bg-muted">
-                                <Ellipsis size={18} />
-                              </button>
-                            </div>
-
-                            {/* Post Content */}
-                            <div className="p-4">
-                              <Link to={`${isOwner ? `/posts/${post._id}` : `/posts/${post._id}`}`} className="block">
-                                <h3 className="text-lg font-semibold transition line-clamp-2">{post.title}</h3>
-                                <p className="mt-2 text-muted-foreground line-clamp-3">
-                                  {post.content?.replace(/<[^>]*>/g, "") || "Lorem ipsum dolor sit amet, consectetur adipiscing elit..."}
-                                </p>
-                              </Link>
-
-                              {/* Post Meta */}
-                              <div className="flex items-center justify-between pt-3 mt-4 border-t border-border">
-                                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                  <span className="flex items-center gap-1">
-                                    <Heart size={14} className="text-red-400" />
-                                    {post.num_likes || 0}
-                                  </span>
-                                  <span className="flex items-center gap-1">
-                                    <MessageCircle size={14} className="text-blue-400" />
-                                    {post.num_comments || 0}
-                                  </span>
-                                  <span className="flex items-center gap-1">
-                                    <Eye size={14} className="text-purple-400" />
-                                    {post.views || 0}
-                                  </span>
-                                </div>
-
-                                {isOwner && (
-                                  <div className="flex gap-1">
-                                    <button
-                                      onClick={() => deletePost(post._id)}
-                                      className="p-2 text-red-400 transition rounded-lg hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
-                                    >
-                                      <Trash2 size={16} />
-                                    </button>
-                                    <button className="p-2 text-blue-400 transition rounded-lg hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/20">
-                                      <Pencil size={16} />
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                      <p className="text-gray-500 dark:text-gray-400">No posts yet</p>
+                      {isOwner && (
+                        <Link to="/create-post" className="inline-block mt-3 font-medium text-indigo-600 hover:text-indigo-700">
+                          Create your first post →
+                        </Link>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {userPosts?.posts.map((post) => (
+                        <PostCard post={post} />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
           </div>

@@ -1,18 +1,16 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../../api/Axios";
-import { Loader2, Bookmark, MessageSquare, RefreshCw, MessageCircle, Share, ArrowLeft, BookOpen, Bold, Italic } from "lucide-react";
+import { Loader2, Bookmark, RefreshCw, MessageCircle, Share, ArrowLeft, BookOpen, Bold, Italic } from "lucide-react";
 
 import DotLoader from "@/components/Loaders/DotLoader";
-import { useAuthStore } from "@/store/useAuthStore";
-import Navbar from "@/components/Navbar";
 import LikeBtn from "@/components/LikeBtn";
-import LeftSidebar from "@/components/layout/LeftSidebar";
+import { usePostHook } from "@/hooks/usePostHook";
 
 const PostDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { logged_in_User } = useAuthStore();
+  const { savePost } = usePostHook();
 
   const [post, setPost] = useState(null);
   const [recentPosts, setRecentPosts] = useState([]);
@@ -27,7 +25,6 @@ const PostDetail = () => {
       try {
         const res = await API.get(`/api/posts/${id}`);
         setPost(res.data.post);
-        setIsBookmarked(res.data.bookmarks?.includes(logged_in_User?._id) || false);
       } catch (error) {
         console.error("Failed to fetch post:", error);
       } finally {
@@ -36,7 +33,7 @@ const PostDetail = () => {
     };
 
     fetchPost();
-  }, [id, logged_in_User?._id]);
+  }, [id]);
 
   // Fetch Recent posts
   useEffect(() => {
@@ -103,20 +100,6 @@ const PostDetail = () => {
     fetchComments();
   }, [fetchComments, post?._id]);
 
-  // Handle bookmark
-  const handleBookmark = async () => {
-    try {
-      if (isBookmarked) {
-        await API.delete(`/api/posts/${post._id}/bookmark`);
-      } else {
-        await API.post(`/api/posts/${post._id}/bookmark`);
-      }
-      setIsBookmarked(!isBookmarked);
-    } catch (error) {
-      console.error("Failed to toggle bookmark:", error);
-    }
-  };
-
   // Handle share
   const handleShare = () => {
     if (navigator.share) {
@@ -171,11 +154,7 @@ const PostDetail = () => {
 
   return (
     <div className="font-display">
-      <Navbar />
       <div className="relative flex justify-center">
-        <aside>
-          <LeftSidebar />
-        </aside>
         {/* Main Content */}
         <div className="relative flex-1 max-w-3xl pt-5 mx-auto mb-1 max-md:px-3">
           <main className="justify-end flex-1">
@@ -243,7 +222,7 @@ const PostDetail = () => {
 
               {/* Save */}
               <button
-                onClick={handleBookmark}
+                onClick={() => savePost(post._id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-muted hover:bg-gray-200 transition-colors text-sm font-medium ${
                   isBookmarked ? "text-blue-600 bg-blue-50 hover:bg-blue-100" : "bg-gray-100 hover:bg-gray-200"
                 }`}

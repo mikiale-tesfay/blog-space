@@ -14,8 +14,6 @@ const HomeLayout = () => {
         <div className="flex-1 px-0 bg-background">
           <Outlet />
         </div>
-
-        <RightSidebar />
       </div>
     </div>
   );

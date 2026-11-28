@@ -3,7 +3,7 @@ import Home from "./pages/Home";
 import Register from "./pages/auth/Register";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Login from "./pages/auth/Login";
-import CreatePost from "./pages/posts/CreatePost1";
+import CreatePost from "./pages/posts/CreatePost";
 import { AuthProvider } from "./context/AuthContext";
 import AllUsers from "./pages/users/AllUsers";
 import PostDetail from "./pages/posts/PostDetail";
@@ -54,6 +54,7 @@ import SChat from "./pages/studentDashboard/SChat";
 import SNotifications from "./pages/studentDashboard/SNotifications";
 import Chapters from "./pages/studentDashboard/Chapters";
 import TeacherDashboardOverview from "./pages/TeacherDashboard/TeacherDashboardOverview";
+import SavedPosts from "./pages/posts/SavedPosts";
 
 const App = () => {
   return (
@@ -69,8 +70,10 @@ const App = () => {
               {/* HOME LAYOUT */}
               <Route path="/" element={<HomeLayout />}>
                 <Route index element={<Home />} />
+                <Route path="posts/:id" element={<PostDetail />} />
+                <Route path="saved" element={<SavedPosts />} />
+                <Route path="users/:id" element={<UserProfile />} />
               </Route>
-              <Route path="posts/:id" element={<PostDetail />} />
 
               <Route path="/teacher/select" element={<SelectClass />} />
 
@@ -110,7 +113,6 @@ const App = () => {
 
               {/* Users */}
               <Route path="/users" element={<AllUsers />} />
-              <Route path="/users/:id" element={<UserProfile />} />
               <Route path="/posts/:id/profile" element={<PostProfile />} />
 
               <Route path="/settings" element={<Settings />} />

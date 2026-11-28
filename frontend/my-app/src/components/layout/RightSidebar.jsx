@@ -51,7 +51,7 @@ export default function RightSidebar() {
 
         <ul className="">
           {trendingPosts.map((p, i) => (
-            <li key={p.title}>
+            <li key={i}>
               <a href="#" className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-muted transition-colors">
                 <span className="text-sm font-semibold text-gray-500 w-4">{i + 1}.</span>
                 <span className="flex flex-col min-w-0">

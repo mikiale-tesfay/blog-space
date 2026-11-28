@@ -3,9 +3,9 @@ import User from "../models/userModel.js";
 
 import { upload } from "../config/cloudinary.js";
 import Follow from "../models/followModel.js";
+import SavedPost from "../models/savedPosts.js";
 // import { cloudinary } from "../config/cloudinary.js";
 
-/* ✓ */
 export const getPosts = async (req, res) => {
   try {
     const page = Number(req.query.page) || 1;
@@ -26,7 +26,6 @@ export const getPosts = async (req, res) => {
   }
 };
 
-/* ✓ */
 export const getSinglePost = async (req, res) => {
   try {
     const post = await Post.findById(req.params.id).populate("user", " name email profile_img");
@@ -39,7 +38,6 @@ export const getSinglePost = async (req, res) => {
   }
 };
 
-/* ✓ */
 export const getUserPosts = async (req, res) => {
   const posts = await Post.find({ user: String(req.params.id) })
     .sort({
@@ -57,7 +55,6 @@ export const getUserPosts = async (req, res) => {
   });
 };
 
-/* ✓ */
 export const createPost = [
   upload.single("image"),
   async (req, res) => {
@@ -95,7 +92,6 @@ export const createPost = [
   },
 ];
 
-/* x */
 export const updatePost = async (req, res) => {
   const post = await Post.findById(req.params.id);
 
@@ -110,7 +106,7 @@ export const updatePost = async (req, res) => {
   // Match post user to logged-in user
   if (post.user.toString() !== req.user.id) {
     res.status(400);
-    throw new Error("User Not authorized");
+    throw new Error("You are Not authorized to update this post");
   }
   const updatedPost = await Post.findByIdAndUpdate(req.params.id, req.body, {
     new: true,
@@ -119,7 +115,6 @@ export const updatePost = async (req, res) => {
   res.status(200).json(updatedPost);
 };
 
-/* ✓ */
 export const deletePost = async (req, res) => {
   const post = await Post.findById(req.params.id);
 
@@ -133,11 +128,57 @@ export const deletePost = async (req, res) => {
   }
 
   if (post.user.toString() !== req.user.id) {
-    return res.status(400).json({ msg: "You are Not authorized to delete this post" });
+    return res.status(403).json({ msg: "You are Not authorized to delete this post" });
   }
 
   await Post.findByIdAndDelete(req.params.id); // or post.deleteOne()
   res.status(200).json({ id: req.params.id, msg: "Post removed" });
+};
+
+export const savePost = async (req, res) => {
+  try {
+    const { postId } = req.body;
+    const savedPostExist = await SavedPost.findOne({ user: req.user?._id, postId });
+
+    if (savedPostExist) {
+      return res.status(400).json({ message: "You Already saved the post." });
+    }
+
+    const newSavedPost = await SavedPost.create({ userId: req.user?._id, postId });
+
+    res.status(201).json({ post: newSavedPost, message: "Post saved successfully." });
+  } catch (error) {
+    console.log("Error saving a post", error);
+    return res.status(500).json({ message: "Server Error While saving a posts." });
+  }
+};
+
+export const getSavedPosts = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const savedPosts = await SavedPost.find({ userId: req.user?._id });
+
+    console.log("Saved Posts", savedPosts?.length);
+
+    const postsIds = savedPosts.map((post) => post.postId);
+    console.log("SvedPostsIds: ", postsIds);
+
+    const posts = await Post.find({
+      _id: { $in: postsIds },
+    });
+
+    console.log("Posts: ", posts?.length);
+
+    return res.status(200).json({ posts: posts, message: "Saved posts retrieved successfully" });
+  } catch (error) {
+    console.log("Error Fetching Saved Posts", error);
+    return res.status(500).json({ message: "Server Error While Fetching Saved Posts." });
+  }
 };
 
 // recent posts

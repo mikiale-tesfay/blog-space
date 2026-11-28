@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import { API } from "../../api/Axios";
 import ImageUpload from "../../components/ImageUpload";
 import TextEditor from "@/components/TextEditor"; // Import your new editor component
-import { CornerRightDownIcon, Loader2 } from "lucide-react";
-import ParticleBackground from "@/components/animations/DotsAnimation";
+import { Loader2 } from "lucide-react";
 
 const CreatePost = ({ onPostCreated }) => {
   const [title, setTitle] = useState("");
@@ -15,22 +14,11 @@ const CreatePost = ({ onPostCreated }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  // Helper to strip HTML tags for character length/validation check
-  const isContentEmpty = (htmlString) => {
-    return !htmlString || htmlString.replace(/<[^>]*>/g, "").trim() === "";
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!title.trim()) {
       setError("Please enter a title");
-      return;
-    }
-
-    // Updated validation to look through HTML wrapper tags
-    if (isContentEmpty(content)) {
-      setError("Please enter content");
       return;
     }
 
