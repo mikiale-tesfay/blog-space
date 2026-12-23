@@ -6,6 +6,7 @@ import Student from "../models/students.js";
 import Teacher from "../models/teachers.js";
 import Class from "../models/class.js";
 import Department from "../models/curricullum/Department.js";
+import School from "../models/curricullum/SchoolModel.js";
 
 import { upload } from "../config/cloudinary.js";
 import { cloudinary } from "../config/cloudinary.js";
@@ -114,6 +115,7 @@ export const loginUser = async (req, res) => {
       profile_img: user.profile_img,
       token: generateToken(user._id),
       role: user.role,
+      schoolId: user.schoolId,
     });
   } else {
     res.status(400).json({ msg: "Invalid credentials" });
@@ -194,6 +196,7 @@ export const registerWithRole = async (req, res) => {
       email,
       password: hashedPassword,
       role,
+      schoolId: schoolId || null,
     });
 
     if (role === "student") {
@@ -222,6 +225,59 @@ export const registerWithRole = async (req, res) => {
     });
   } catch (error) {
     console.error("Register with role error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/*@desc    Register an institution (school) + its admin
+  @route   POST /api/users/register-institution
+  @access  Public — school starts as pending until platform admin approves */
+export const registerInstitution = async (req, res) => {
+  try {
+    const { institutionName, code, address, name, email, password } = req.body;
+
+    if (!institutionName || !name || !email || !password) {
+      return res.status(400).json({ message: "Institution name, your name, email and password are required" });
+    }
+
+    const userExists = await User.findOne({ email });
+    if (userExists) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: "admin",
+    });
+
+    const school = await School.create({
+      name: institutionName,
+      code,
+      address,
+      status: "pending",
+      createdBy: user._id,
+    });
+
+    user.schoolId = school._id;
+    await user.save();
+
+    res.status(201).json({
+      _id: user.id,
+      name: user.name,
+      email: user.email,
+      profile_img: user.profile_img,
+      role: user.role,
+      schoolId: school._id,
+      schoolStatus: school.status,
+      token: generateToken(user._id),
+    });
+  } catch (error) {
+    console.error("Register institution error:", error);
     res.status(500).json({ message: "Server error" });
   }
 };

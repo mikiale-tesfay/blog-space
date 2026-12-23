@@ -15,7 +15,7 @@ const Departments = () => {
 
   const fetchData = async () => {
     try {
-      const [departmentsRes, schoolsRes] = await Promise.all([API.get("/api/departments"), API.get("/api/schools")]);
+      const [departmentsRes, schoolsRes] = await Promise.all([API.get("/api/departments"), API.get("/api/schools/manage")]);
       setDepartments(departmentsRes.data.departments || []);
       setSchools(schoolsRes.data.schools || []);
     } catch (error) {

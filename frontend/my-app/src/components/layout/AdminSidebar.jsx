@@ -6,11 +6,11 @@ import ThemeToggle from "@/context/Toggle";
 
 // Simplified navigation items
 const NAV_ITEMS = [
-  { path: "/admin/schools", label: "Schools", icon: School },
-  { path: "/admin/students", label: "Students", icon: Users },
-  { path: "/admin/teachers", label: "Teachers", icon: GraduationCap },
+  { path: "/admin/school", label: "School", icon: School },
   { path: "/admin/departments", label: "Departments", icon: FileText },
   { path: "/admin/classes", label: "Classes", icon: FolderOpen },
+  { path: "/admin/students", label: "Students", icon: Users },
+  { path: "/admin/teachers", label: "Teachers", icon: GraduationCap },
   { path: "/admin/subjects", label: "Subjects", icon: BookOpen },
 ];
 

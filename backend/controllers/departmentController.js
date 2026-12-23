@@ -12,7 +12,10 @@ export const createDepartment = async (req, res) => {
       return res.status(403).json({ message: "sorry, You are not admin." });
     }
 
-    const department = await Department.create({ name, code, schoolId });
+    // Institution admins can only create departments under their own school
+    const effectiveSchoolId = req.user.schoolId || schoolId;
+
+    const department = await Department.create({ name, code, schoolId: effectiveSchoolId });
 
     res.status(201).json({ message: "Department created successfully", department });
   } catch (error) {
@@ -24,7 +27,9 @@ export const createDepartment = async (req, res) => {
 export const getAllDepartments = async (req, res) => {
   try {
     const { schoolId } = req.query;
-    const filter = schoolId ? { schoolId } : {};
+    // Institution admins are scoped to their own school unless they query a specific one
+    const effectiveSchoolId = schoolId || req.user?.schoolId || null;
+    const filter = effectiveSchoolId ? { schoolId: effectiveSchoolId } : {};
 
     const departments = await Department.find(filter).populate("schoolId", "name code").sort({ createdAt: -1 });
 

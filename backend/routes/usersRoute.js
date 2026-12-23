@@ -5,6 +5,7 @@ import {
   getUser,
   registerUser,
   registerWithRole,
+  registerInstitution,
   loginUser,
   getMe,
 } from "../controllers/userControler.js";
@@ -15,6 +16,7 @@ userRouter.get("/", getUsers);
 userRouter.get("/:id", getUser);
 userRouter.post("/register", registerUser);
 userRouter.post("/register-role", registerWithRole);
+userRouter.post("/register-institution", registerInstitution);
 userRouter.post("/login", loginUser);
 
 export default userRouter;

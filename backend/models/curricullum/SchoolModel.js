@@ -5,6 +5,15 @@ const schoolSchema = mongoose.Schema(
     code: String,
     name: String,
     address: String,
+    status: {
+      type: String,
+      enum: ["pending", "approved"],
+      default: "pending",
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
   },
   { timestamps: true },
 );

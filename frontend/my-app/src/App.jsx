@@ -20,7 +20,8 @@ import Classes from "./pages/admin/Classes";
 import Subjects from "./pages/admin/Subjects";
 import Teachers from "./pages/accademy/teachers/Teachers";
 import TeacherDashboard from "./components/layout/TeacherDashboard";
-import RegisterStudent from "./auth/RegisterStudent";
+import RegisterAcademy from "./auth/RegisterAcademy";
+import RegisterInstitution from "./auth/RegisterInstitution";
 import Quizzes from "./pages/TeacherDashboard/Quizzes";
 import Assessments from "./pages/TeacherDashboard/Assessments";
 import Resources from "./pages/TeacherDashboard/Resources";
@@ -53,7 +54,7 @@ import AdminDashboard from "./components/layout/AdminDashboard";
 import Departments from "./pages/admin/Departments";
 import Students from "./pages/admin/Students";
 import AdminTeachers from "./pages/admin/AdminTeachers";
-import Schools from "./pages/admin/Schools";
+import School from "./pages/admin/School";
 import MyClass from "./pages/TeacherDashboard/MyClass";
 
 const App = () => {
@@ -86,7 +87,7 @@ const App = () => {
                 <Route path="classes" element={<Classes />} />
                 <Route path="subjects" element={<Subjects />} />
                 <Route path="teachers" element={<AdminTeachers />} />
-                <Route path="schools" element={<Schools />} />
+                <Route path="school" element={<School />} />
               </Route>
 
               {/* TEACHER DASHBOARD */}
@@ -117,7 +118,10 @@ const App = () => {
               {/* Auth */}
               <Route path="/auth/login" element={<Login />} />
               <Route path="/auth/register" element={<Register />} />
-              <Route path="/auth/student/register" element={<RegisterStudent />} />
+              <Route path="/auth/register/student" element={<RegisterAcademy role="student" />} />
+              <Route path="/auth/register/teacher" element={<RegisterAcademy role="teacher" />} />
+              <Route path="/auth/register/institution" element={<RegisterInstitution />} />
+              <Route path="/auth/student/register" element={<RegisterAcademy role="student" />} />
 
               {/* Post */}
               <Route path="/create-post" element={<CreatePost />} />
@@ -142,7 +146,7 @@ const App = () => {
               {/* Practice */}
               <Route path="/resources" element={<Resources1 />} />
               <Route path="/community" element={<Community />} />
-              <Route path="/students/register" element={<RegisterStudent />} />
+              <Route path="/students/register" element={<RegisterAcademy role="student" />} />
               <Route path="create-subject" element={<Subjects />} />
               <Route path="/create-chapters" element={<CreateChapters />} />
             </Routes>

@@ -47,7 +47,10 @@ export default function LandingPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button className="px-8 py-2 rounded-full bg-linear-to-r from-orange-600 to-red-500 text-white font-bold text-lg shadow-lg shadow-orange-500/25 transition-all flex items-center gap-2">
+              <button
+                onClick={() => navigate("/auth/register")}
+                className="px-8 py-2 rounded-full bg-linear-to-r from-orange-600 to-red-500 text-white font-bold text-lg shadow-lg shadow-orange-500/25 transition-all flex items-center gap-2"
+              >
                 <span>Launch Your Campus Hub</span>
                 <ArrowUpRight className="w-6 h-6" />
               </button>

@@ -24,6 +24,11 @@ const userSchema = mongoose.Schema(
       enum: ["user", "student", "teacher", "admin", "staff"],
       default: "user",
     },
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "School",
+      default: null,
+    },
 
     followers: Number,
     followings: Number,
