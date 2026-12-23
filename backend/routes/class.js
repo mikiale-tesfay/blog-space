@@ -13,7 +13,7 @@ import {
   createQuiz,
   getQuizzes,
   getQuiz,
-  getTeacherClasses,
+  getMyClasses,
 } from "../controllers/class.js";
 import { createAssessment, deleteAssessment, getAssessment, getSubjectAssessments, updateAssessment } from "../controllers/assessment.js";
 
@@ -24,7 +24,7 @@ const classRoutes = express.Router();
 // HINT! verify teacher admin or staff
 classRoutes.post("/", protect, createClass);
 classRoutes.get("/", getClasses);
-classRoutes.get("/teacher-classes", protect, getTeacherClasses);
+classRoutes.get("/get-my-classes", protect, getMyClasses);
 classRoutes.get("/:classId", getClass);
 
 // Groups

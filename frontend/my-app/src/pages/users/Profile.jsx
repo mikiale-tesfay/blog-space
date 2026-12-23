@@ -1,20 +1,5 @@
 import React, { useState } from "react";
-import {
-  Grid,
-  Bookmark,
-  Heart,
-  MessageCircle,
-  MapPin,
-  Link2,
-  Calendar,
-  Layers,
-  Compass,
-  SlidersHorizontal,
-  ArrowUpRight,
-  ShieldCheck,
-  Zap,
-  Briefcase,
-} from "lucide-react";
+import { Heart, MessageCircle, MapPin, Link2, Layers, SlidersHorizontal, ArrowUpRight, ShieldCheck, Zap, Briefcase } from "lucide-react";
 
 export default function SeriousUserProfile() {
   const [activeTab, setActiveTab] = useState("insights");

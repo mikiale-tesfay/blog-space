@@ -31,7 +31,7 @@ export const createStudent = async (req, res) => {
     await User.findByIdAndUpdate(req.user._id, { role: "student" });
 
     student.populate("accountId", "name email profile_img");
-    res.status(201).json({ message: "student created successfully." });
+    res.status(201).json({ student, message: "student created successfully." });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server error" });
@@ -58,9 +58,53 @@ export const getStudents = async (req, res) => {
 
 export const getAllstudents = async (req, res) => {
   try {
-    const students = await Student.find().populate("accountId", "name email profile_img");
+    const students = await Student.find().populate("accountId", "name email profile_img").populate("classId", "name department");
 
     res.status(200).json({ success: true, students });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const adminCreateStudent = async (req, res) => {
+  try {
+    const { email, accountId, classId, department } = req.body;
+
+    if (req.user.role === "student") {
+      return res.status(403).json({ message: "Access denied." });
+    }
+
+    if (!classId) {
+      return res.status(400).json({ message: "classId is required" });
+    }
+
+    let user = null;
+    if (accountId) {
+      user = await User.findById(accountId);
+    } else if (email) {
+      user = await User.findOne({ email });
+    }
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found. The person must register an account first." });
+    }
+
+    const alreadyExist = await Student.findOne({ accountId: user._id });
+    if (alreadyExist) {
+      return res.status(400).json({ message: "This user is already registered as a student." });
+    }
+
+    const student = await Student.create({
+      accountId: user._id,
+      classId,
+      department,
+    });
+
+    await User.findByIdAndUpdate(user._id, { role: "student" });
+
+    student.populate("accountId", "name email profile_img");
+    res.status(201).json({ message: "Student created successfully.", student });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server error" });

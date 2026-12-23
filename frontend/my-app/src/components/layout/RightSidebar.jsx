@@ -36,7 +36,7 @@ export default function RightSidebar() {
   }
 
   return (
-    <aside className="sticky hidden md:block top-16 h-[calc(100vh-64px)] w-100 px-3 border-l border-border shrink-0 overflow-y-auto no-scrollbar py-4 space-y-4 text-foreground ">
+    <aside className="sticky hidden md:block top-20 h-[calc(100vh-80px)] w-100 px-3 border-l border-border shrink-0 overflow-y-auto no-scrollbar py-4 pt-2 space-y-4 text-foreground ">
       {/* Trending posts */}
       <section className="p-4 rounded-xl bg-muted">
         <header className="flex items-center justify-between">

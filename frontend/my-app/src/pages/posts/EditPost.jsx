@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { API } from "../../api/Axios";
-import ImageUpload from "../../components/ImageUpload";
+import ImageUpload from "../../components/uploads/ImageUpload";
 import TextEditor from "@/components/TextEditor";
 import { Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";

@@ -4,7 +4,7 @@ import SubjectClass from "../models/curricullum/subjectClassTeacher.js";
 
 export const createSubject = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, code, department } = req.body;
 
     if (!name) {
       return res.status(400).json({ message: "please include name of the subject" });
@@ -14,11 +14,13 @@ export const createSubject = async (req, res) => {
       return res.status(403).json({ message: "sorry, You are not admin." });
     }
 
-    await Subject.create({
+    const newSubject = await Subject.create({
       name,
+      code,
+      department,
     });
 
-    res.status(200).json({ message: "Subject created successfully" });
+    res.status(200).json({ subject: newSubject, message: "Subject created successfully" });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server error" });
@@ -33,7 +35,7 @@ export const getAllSubjects = async (req, res) => {
     //   return res.status(403).json({ message: "Access denied. Admin only." });
     // }
 
-    const subjects = await Subject.find();
+    const subjects = await Subject.find().populate("department", "name code");
 
     res.status(200).json({
       success: true,

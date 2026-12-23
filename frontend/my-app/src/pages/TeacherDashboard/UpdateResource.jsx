@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { Save, X, Loader, FileText, Video, Image, File, BookOpen } from "lucide-react";
 
 // Components
-import VideoUpload from "@/components/VideoUpload";
-import DocumentUpload from "@/components/DocumentUpload";
+import VideoUpload from "@/components/uploads/VideoUpload";
+import DocumentUpload from "@/components/uploads/DocumentUpload";
 import RichTextEditor from "@/components/RichTextEditor";
 import QuizSelector from "@/components/QuizSelector";
 import { API } from "@/api/Axios";

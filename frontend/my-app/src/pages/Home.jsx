@@ -39,10 +39,12 @@ const Home = () => {
         <main className="">
           {/* LOADING STATE */}
           {loading ? (
-            <ExploreSkeleton />
+            <div className="w-full">
+              <ExploreSkeleton />
+            </div>
           ) : (
             posts.length > 0 && (
-              <div className="grid grid-cols-1 max-w-2xl gap-2 mx-auto">
+              <div className="grid grid-cols-1 max-w-2xl gap-4 mx-auto">
                 {posts.map((p, i) => (
                   <div key={i}>
                     <PostCard post={p} page="hom" />

@@ -8,13 +8,12 @@ const StudentDashboard = () => {
     <div className="w-full bg-white dark:bg-muted">
       {/* Sidebar */}
 
-      {/* <StudentSidebar />
-       */}
+      <StudentSidebar />
 
-      <StudentTopbar />
+      {/* <StudentTopbar /> */}
 
       {/* Pages */}
-      <div className="w-full min-h-full px-2 dark:rounded-2xl bg-background">
+      <div className="w-full min-h-full dark:rounded-2xl bg-background">
         <Outlet />
       </div>
     </div>

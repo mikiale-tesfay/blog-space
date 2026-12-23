@@ -24,29 +24,6 @@ const userSchema = mongoose.Schema(
       enum: ["user", "student", "teacher", "admin", "staff"],
       default: "user",
     },
-    // contacts: {
-    //   phone: {
-    //     type: String,
-    //     required: false,
-    //   },
-    //   linkedin: {
-    //     type: String,
-    //     required: false,
-    //   },
-    //   github: {
-    //     type: String,
-    //     required: false,
-    //   },
-    //   website: {
-    //     type: String,
-    //     required: false,
-    //   },
-    // },
-
-    // plan: {
-    //   type: Array,
-    //   enum: ["daily", "weekely", "monthly", "yearly"],
-    // },
 
     followers: Number,
     followings: Number,

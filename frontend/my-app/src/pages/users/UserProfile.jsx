@@ -1,42 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { API } from "../../api/Axios";
 import { Link, useParams } from "react-router-dom";
-import {
-  Bookmark,
-  Pencil,
-  Trash2,
-  User,
-  UserPlus,
-  Mail,
-  MapPin,
-  Calendar,
-  MoreHorizontal,
-  Ellipsis,
-  CircleUserRound,
-  Send,
-  Facebook,
-  Github,
-  Youtube,
-  Globe,
-  Instagram,
-  Twitter,
-  Heart,
-  MessageCircle,
-  Eye,
-  X,
-  Users,
-  UserCheck,
-  Clock,
-  TrendingUp,
-  Award,
-  Star,
-  ListFilter,
-} from "lucide-react";
+import { Pencil, Trash2, User, Mail, MapPin, Calendar, Send, Facebook, Github, Youtube, Globe, X, Users, UserCheck } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 import DotLoader from "@/components/Loaders/DotLoader";
-import Footer from "@/components/Footer";
-import FollowBtn from "@/components/FollowBtn";
-import Navbar from "@/components/Navbar";
+import FollowBtn from "@/components/buttons/FollowBtn";
+
 import { PostCard } from "@/components/PostCard";
 
 const UserProfile = () => {

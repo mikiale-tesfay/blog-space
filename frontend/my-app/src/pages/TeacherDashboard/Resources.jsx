@@ -16,12 +16,12 @@ import {
   ArrowLeftSquare,
   ArrowRight,
   EllipsisVertical,
-  Menu,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import UpdateResource from "./UpdateResource";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ResourceForm from "./ResourceForm";
+import StudentSidebar from "@/components/layout/StudentSidebar";
 
 const Resources = () => {
   const navigate = useNavigate();
@@ -32,7 +32,6 @@ const Resources = () => {
   const [updateModal, setUpdateModal] = useState(false);
 
   // Selection States
-
   const [selectedChapter, setSelectedChapter] = useState(null);
   const [currentTopic, setCurrentTopic] = useState(null);
 
@@ -142,21 +141,15 @@ const Resources = () => {
       />
     );
   }
-  // --- VIEW 2: SYLLABUS & CONTENT EXPLORER ---
+
   return (
-    <div className="mx-auto bg-white">
+    <div className="bg-white">
       {/* Back Header Nav */}
+      {/* <div className="sticky top-0 z-50 flex items-center justify-between h-16 pr-3 w-full bg-white border-b border-gray-200 md:px-0"> */}
+      <StudentSidebar />
 
-      <div className="sticky top-0 z-50 flex items-center justify-between h-16 pr-3 bg-white border-b border-gray-200 md:px-0">
-        <button
-          onClick={() => navigate(-1)}
-          className="sticky top-0 flex items-center w-full gap-2 p-5 text-sm font-medium transition-colors text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Subjects
-        </button>
-
-        <Menu onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="" />
-      </div>
+      {/* <Menu onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="" /> */}
+      {/* </div> */}
 
       <div className="flex flex-col md:items-start md:flex-row">
         {/* Left Sidebar: Chapters & Topics */}
@@ -220,7 +213,7 @@ const Resources = () => {
 
         <div className="flex flex-col w-full max-w-5xl gap-1 mx-auto lg:flex-row">
           {/* Right Main Content Panel */}
-          <main className="flex-1 w-full p-6 bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800">
+          <main className="flex-1 w-full p-3 border-x border-border bg-white dark:bg-slate-950  dark:border-slate-800">
             <div className="rounded-2xl">
               {!currentTopic ? (
                 <div className="flex flex-col items-center justify-center py-20 text-slate-400">
@@ -241,7 +234,7 @@ const Resources = () => {
 
                     <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
                       <div className="p-1.5 relative hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors">
-                        <EllipsisVertical onClick={() => setPopup(!popup)} className="hidden w-4 h-4" />
+                        <EllipsisVertical onClick={() => setPopup(!popup)} className="w-4 h-4" />
 
                         {popup && (
                           <div className="absolute right-0 mt-2 top-full">
@@ -260,7 +253,7 @@ const Resources = () => {
                       </div>
                     </div>
                   ) : (
-                    <div>
+                    <div className="">
                       {/* Video Content Section */}
                       {resource?.videos && resource.videos.length > 0 && (
                         <div className="">
@@ -274,10 +267,6 @@ const Resources = () => {
                                   <video src={video.url && video.url} controls className="w-full h-auto aspect-video dark:bg-black" />
                                 </div>
                               </div>
-
-                              <h2 className="p-2">
-                                Lorem ipsum dolor sit amet consectetur, adipisicing elit. Vitae maxime dolores veniam ipsum necessitatibus.
-                              </h2>
                             </div>
                           ))}
                         </div>
@@ -285,11 +274,8 @@ const Resources = () => {
 
                       {/* Rich Text Markdown Content Section */}
                       {resource?.note && (
-                        <div className="pt-6 prose border-t prose-slate dark:prose-invert max-w-none border-slate-100 dark:border-slate-800">
-                          <div
-                            className="prose max-w-none dark:prose-invert prose-md [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:p-1 [&_blockquote]:rounded [&_blockquote]:bg-muted [&_blockquote]:italic"
-                            dangerouslySetInnerHTML={{ __html: resource.note }}
-                          />
+                        <div className="pt-6 font-sans prose border-t prose-slate dark:prose-invert max-w-none border-slate-100  dark:border-slate-800">
+                          <div className="[&_p]:text-lg" dangerouslySetInnerHTML={{ __html: resource.note }} />
                         </div>
                       )}
 

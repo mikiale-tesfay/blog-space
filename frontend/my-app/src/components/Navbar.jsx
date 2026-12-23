@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
-import { LogOut, Plus, User, X, Settings, Search, Menu, LayoutDashboard, PlusCircle } from "lucide-react";
+import { LogOut, Plus, User, X, Settings, Search, Menu, LayoutDashboard, PlusCircle, FingerprintPattern, Orbit } from "lucide-react";
 import ThemeToggle from "@/context/Toggle";
 import { useToggleStore } from "@/store/toggle";
 
@@ -21,13 +21,20 @@ export const Navbar = () => {
   const dashboardLink = user?.role === "user" ? "/user-dashboard" : user?.role === "teacher" ? "/teacher-homepage" : "/student-dashboard";
 
   return (
-    <div className="sticky top-0 z-40 h-16 lg:z-50">
-      <nav className="py-3 border-b bg-white shadow dark:bg-background/95 backdrop-blur-md border-border ">
+    <div className="sticky top-0 z-40 lg:z-50">
+      <nav className="py-3 border-b  h-20 bg-white shadow dark:bg-background/95 backdrop-blur-md border-border ">
         <div>
           {/* Desktop Header */}
-          <div className="flex items-center justify-between px-4 gap-4">
-            <div onClick={openLeftSidebar} className="flex items-center gap-1.5 p-2 hover:bg-muted active:bg-muted cursor-pointer">
-              <Menu size={18} />
+          <div className="flex items-center justify-between px-4 pl-3 gap-4">
+            <div className="flex items-center">
+              <div onClick={openLeftSidebar} className="flex md:hidden items-center gap-1.5 p-2 hover:bg-muted active:bg-muted cursor-pointer">
+                <Menu size={18} />
+              </div>
+
+              <span className="flex items-center gap-2 font-semibold max-sm:hidden">
+                <Orbit className="h-6 w-6 text-amber-700" />
+                Orbit
+              </span>
             </div>
 
             {/* Searchbar */}
@@ -37,15 +44,19 @@ export const Navbar = () => {
                 name="search"
                 id="search"
                 placeholder="Search on orbit"
-                className="p-2 w-full py-1.5 focus:outline-none border bg-gray-200 dark:bg-neutral-800 pl-9 border-border rounded-full shrink"
+                className="p-2 w-full py-1.75 md:py-2.5 focus:outline-none border bg-gray-200 dark:bg-neutral-800 pl-9 border-border rounded-full shrink"
               />
-              <Search size={16} className="absolute top-2.75 left-3 text-gray-500" />
+
+              <Search size={16} className="absolute top-3 md:top-3.5 left-3 text-gray-500" />
             </div>
 
             {/* right Navbar */}
             <div className="flex items-center gap-1 justify-end">
               {/* Navigation */}
               <div className="flex items-center gap-5">
+                <Link to={"/student-dashboard"} className="">
+                  Dashboard
+                </Link>
                 <div className="items-center hidden gap-2 lg:flex">
                   <Link
                     to={"/users"}
@@ -65,6 +76,7 @@ export const Navbar = () => {
                         <Plus size={16} /> Post
                       </Link>
 
+                      {/* <Search size={20} className="text-gray-800 large:text-gray-100 sm:hidden" /> */}
                       <button
                         onClick={() => setPopupOpened(!popupOpened)}
                         className="flex relative items-center justify-center transition rounded-full cursor-pointer"
@@ -82,25 +94,17 @@ export const Navbar = () => {
                     </div>
                   ) : (
                     <div className="flex gap-2">
-                      <Link
-                        to={"/auth/login"}
-                        className="flex rounded-full text-sm items-center gap-1 px-4 py-1 pb-1.5 rounde bg-black text-background"
-                      >
+                      <Link to={"/auth/login"} className="flex rounded-full text-sm items-center gap-1 px-4 py-1 pb-1.5 rounde bg-black  text-white">
                         Signin
                       </Link>
                     </div>
                   )}
 
+                  {popupOpened && <div onClick={() => setPopupOpened(false)} className="fixed z-30 top-0 left-0 w-full h-screen"></div>}
+
                   {/* profile Popup */}
                   {popupOpened && (
-                    <div className="absolute z-10 mt-2 overflow-hidden bg-white border rounded-lg shadow dark:bg-background w-60 min-h-80 border-border right-7 top-12">
-                      <button
-                        onClick={logout}
-                        className="flex items-center w-full gap-2 px-4 py-3 text-sm text-left cursor-pointer border-border hover:bg-muted active:bg-muted"
-                      >
-                        <LogOut size={16} /> Logout
-                      </button>
-
+                    <div className="absolute z-40 mt-2 overflow-hidden bg-white border rounded-lg shadow dark:bg-background w-60 min-h-80 border-border right-7 top-12">
                       <Link
                         to={`users/${user?._id}`}
                         onClick={() => setPopupOpened(false)}
@@ -109,7 +113,7 @@ export const Navbar = () => {
                         {user?.profile_img ? (
                           <img src={user.profile_img?.url} alt={user.name} className="w-5 h-5 rounded-full" />
                         ) : (
-                          <User size={20} />
+                          <User size={16} />
                         )}{" "}
                         Profile
                       </Link>
@@ -157,11 +161,21 @@ export const Navbar = () => {
                         Join Our Comunity
                       </Link>
 
-                      <div className="flex items-start w-full gap-3 p-2 rounded-b justify-star">
-                        <div className="flex items-center justify-between w-full border border-border px-3 pb-1 rounded-lg">
+                      <button
+                        onClick={() => {
+                          logout();
+                          setPopupOpened(false);
+                        }}
+                        className="flex items-center w-full gap-2 px-4 py-3 text-sm text-left cursor-pointer border-border hover:bg-muted active:bg-muted"
+                      >
+                        <LogOut size={16} /> Logout
+                      </button>
+
+                      <div className="flex items-start w-full gap-3 rounded-b justify-star border-t border-border">
+                        <div className="flex items-center justify-between w-full borde border-border px-3 pb-1 rounded-lg">
                           <div>
                             <h2 className="mt-1 font-bold">{user?.name}</h2>
-                            <p className="text-neutral-500 dark:text-gray-300 ml-1 text-xs">@{user?.email}</p>
+                            <p className="text-neutral-500 dark:text-gray-300 ml-1 text-xs">{user?.email}</p>
                           </div>
                           <button className="p-1 border border-gray-300 rounded dark:border-border text-gray-500">
                             <X size={15} onClick={() => setPopupOpened(false)} className="cursor-pointer" />

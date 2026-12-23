@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../../api/Axios";
-import { Loader2, Bookmark, RefreshCw, MessageCircle, Share, ArrowLeft, BookOpen, Bold, Italic } from "lucide-react";
+import { Loader2, Bookmark, RefreshCw, MessageCircle, Share, ArrowLeft, BookOpen, Bold, Italic, User } from "lucide-react";
 
 import DotLoader from "@/components/Loaders/DotLoader";
-import LikeBtn from "@/components/LikeBtn";
+import LikeBtn from "@/components/buttons/LikeBtn";
 import { usePostHook } from "@/hooks/usePostHook";
 
 const PostDetail = () => {
@@ -158,52 +158,33 @@ const PostDetail = () => {
         {/* Main Content */}
         <div className="relative flex-1 max-w-3xl pt-5 mx-auto mb-1 max-md:px-3">
           <main className="justify-end flex-1">
-            <div>
-              <button
-                onClick={() => navigate(-1)}
-                className="items-center gap-2 px-4 hidden py-2 mb-5 transition-colors border rounded-lg border-border bg-muted hover:bg-gray-300 "
-              >
-                <ArrowLeft size={18} /> Back
-              </button>
-            </div>
+            {/* Back Button */}
+            <button onClick={() => navigate(-1)} className="items-center gap-2 px-3 flex pb-0.5 transition-colors border rounded border-border mb-4">
+              <ArrowLeft size={18} /> Back
+            </button>
 
-            {/* Header */}
-            <div className="">
+            <div className="flex items-center gap-3">
               {/* Author info */}
-              <div className="flex items-center gap-3 mb-1">
-                <div className="flex items-center justify-center w-8 h-8 text-lg font-bold text-white bg-blue-400 rounded-full">
-                  {post.user?.name?.charAt(0) || "U"}
-                </div>
+              <div className="flex items-center gap-3">
+                <div className="border border-border w-12 flex items-center justify-center h-12 rounded-full text-4xl">👮🏻‍♀️</div>
                 <div>
                   <h3 className="font-semibold">{post.user?.name || "Anonymous"}</h3>
-                  <p className="text-sm text-muted-foreground">@{post.user?.email || "user"}</p>
+                  <p className="text-sm text-muted-foreground">{post.user?.email || "user"}</p>
                 </div>
               </div>
-
-              <h1 className="mt-10 mb-3 text-lg md:text-2xl font-semibold capitalize max-sm:mb-2">{post.title}</h1>
-
-              {post.image && (
-                <div className="aspect-video mt-5">
-                  <img src={post?.image.url} alt="" className="w-full h-full object-cover rounded-2xl" />
-                </div>
-              )}
-
-              {/* Tags */}
-              {post.tags && post.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {post.tags.map((tag, index) => (
-                    <span key={index} className="px-3 py-1 text-xs rounded-full bg-primary/10 text-primary">
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
 
+            {/* <h1 className="mt-2 text-lg">{post.title}</h1> */}
             {/* Content */}
-            <div className="prose max-w-none dark:prose-invert [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:p-1 [&_blockquote]:rounded [&_blockquote]:bg-muted [&_blockquote]:italic">
+            <div className="prose max-w-none dark:prose-invert [&_p]:text-lg [&_p]:text-gray-800 [&_h2]:text-xl [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:p-1 [&_blockquote]:rounded [&_blockquote]:bg-muted [&_blockquote]:italic">
               <div dangerouslySetInnerHTML={{ __html: post.content }} />
             </div>
+
+            {post.image && (
+              <div className="aspect-video mb-5">
+                <img src={post?.image.url} alt="" className="w-full h-full object-cover rounded" />
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex items-center gap-3 rounded bg-background">
@@ -325,13 +306,15 @@ const PostDetail = () => {
                       comments.slice(0, 5).map((comment) => (
                         <div key={comment._id} className="p-4 border rounded-lg border-border">
                           <div className="flex items-center gap-2 mb-2">
-                            <div className="flex items-center justify-center w-8 h-8 text-sm font-bold text-white bg-blue-400 rounded-full">
-                              {comment.user?.name?.charAt(0) || "U"}
+                            <div className="flex items-center justify-center w-8 h-8 text-sm font-bold text-neutral-600 dark:text-neutral-300 bg-muted rounded-full">
+                              <User size={15} />
                             </div>
                             <h2 className="text-sm font-medium">{comment.user?.name || "Anonymous"}</h2>
                             <span className="text-xs text-muted-foreground">{formatDate(comment.createdAt)}</span>
                           </div>
-                          <p className="pl-10 text-sm italic">{comment.content}</p>
+                          <p className="pl-7 border-l dark:border-gray-500 border-gray-200 text-gray-600 dark:text-neutral-300 ml-3 text-sm">
+                            {comment.content}
+                          </p>
                         </div>
                       ))
                     )}

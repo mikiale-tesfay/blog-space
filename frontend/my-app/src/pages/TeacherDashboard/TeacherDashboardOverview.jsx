@@ -54,22 +54,17 @@ const TeacherDashboardOverview = () => {
     );
 
   return (
-    <div className="max-w-4xl relative min-h-screen mx-auto space-y-6 p-3">
-      <div className="p-3 mb-2 bg-blue-500 border rounded-md border-border dark:bg-background">
+    <div className="relative min-h-screen mx-auto space-y-6 p-3">
+      <div className="p-3 mb-2 bg-[#0a0a3f] border text-white rounded border-border dark:bg-background">
         <h2 className="text-xl font-bold">{classRoom.name}</h2>
         <h2>{classRoom.department}</h2>
         <p>{classRoom._id}</p>
       </div>
 
-      <section>
-        <div className="flex items-center justify-between my-5">
-          <h2 className="text-2xl font-semibold">Students</h2>
-          <button></button>
-        </div>
-
+      <section className="space-y-2 mt-5">
         {!fetchingStudents &&
           students?.map((student) => (
-            <div key={student._id} className="border p-3 m-2 rounded border-border">
+            <div key={student._id} className="border p-3 rounded border-border">
               <h2 className="font-semibold">{student.accountId.name}</h2>
               <p className="text-gray-400 dark:text-gray-500">{student.accountId.email}</p>
             </div>

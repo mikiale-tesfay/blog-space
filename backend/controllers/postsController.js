@@ -138,15 +138,16 @@ export const deletePost = async (req, res) => {
 export const savePost = async (req, res) => {
   try {
     const { postId } = req.body;
-    const savedPostExist = await SavedPost.findOne({ user: req.user?._id, postId });
+    const savedPostExist = await SavedPost.findOne({ userId: req.user?._id, postId });
 
     if (savedPostExist) {
-      return res.status(400).json({ message: "You Already saved the post." });
+      await SavedPost.deleteOne({ postId });
+      return res.status(200).json({ message: "Post Removed From Saved List." });
     }
 
     const newSavedPost = await SavedPost.create({ userId: req.user?._id, postId });
 
-    res.status(201).json({ post: newSavedPost, message: "Post saved successfully." });
+    return res.status(201).json({ post: newSavedPost, message: "Post saved successfully." });
   } catch (error) {
     console.log("Error saving a post", error);
     return res.status(500).json({ message: "Server Error While saving a posts." });
@@ -162,17 +163,11 @@ export const getSavedPosts = async (req, res) => {
     }
 
     const savedPosts = await SavedPost.find({ userId: req.user?._id });
-
-    console.log("Saved Posts", savedPosts?.length);
-
     const postsIds = savedPosts.map((post) => post.postId);
-    console.log("SvedPostsIds: ", postsIds);
 
     const posts = await Post.find({
       _id: { $in: postsIds },
     });
-
-    console.log("Posts: ", posts?.length);
 
     return res.status(200).json({ posts: posts, message: "Saved posts retrieved successfully" });
   } catch (error) {

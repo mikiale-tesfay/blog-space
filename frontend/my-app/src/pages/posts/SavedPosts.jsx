@@ -2,6 +2,7 @@ import { API } from "@/api/Axios";
 import RightSidebar from "@/components/layout/RightSidebar";
 import { ExploreSkeleton } from "@/components/Loaders/Homepage";
 import { PostCard } from "@/components/PostCard";
+import { FileSignatureIcon, FireExtinguisherIcon } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 const SavedPosts = () => {
@@ -30,6 +31,11 @@ const SavedPosts = () => {
           {/* LOADING STATE */}
           {loading ? (
             <ExploreSkeleton />
+          ) : !loading && posts?.length === 0 ? (
+            <div className="min-h-90 flex items-center justify-center flex-col">
+              <FileSignatureIcon size={100} className="text-gray-500" />
+              <h2 className="text-geat-500 mt-5">You Don't have any saved post.</h2>
+            </div>
           ) : (
             posts.length > 0 && (
               <div className="grid grid-cols-1 max-w-2xl gap-2 mx-auto">

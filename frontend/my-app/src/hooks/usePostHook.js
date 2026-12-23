@@ -14,7 +14,7 @@ export const usePostHook = () => {
 
   // Check If Post Is Saved
 
-  const savePost = (postId) => {
+  const savePost = async (postId) => {
     if (!user) {
       setSaving((prev) => ({ ...prev, [postId]: false }));
       return;
@@ -22,16 +22,20 @@ export const usePostHook = () => {
 
     try {
       setSaving((prev) => ({ ...prev, [postId]: true }));
-      API.post(`/api/posts/saved-posts`, { postId, userId: user?._id });
-      console.log("Post Saved");
+      const res = await API.post(`/api/posts/saved-posts`, { postId, userId: user?._id });
+      const msg = res.data?.message;
+      alert(msg);
+
+      // alert(res);
     } catch (error) {
+      alert(error.response?.data?.message);
       console.log(error);
     } finally {
       setSaving((prev) => ({ ...prev, [postId]: false }));
     }
   };
 
-  const deletePost = (postId) => {
+  const deletePost = async (postId) => {
     if (!user) {
       setDeleting(false);
       return;
@@ -39,8 +43,8 @@ export const usePostHook = () => {
 
     try {
       setDeleting(true);
-      const res = API.delete(`/api/posts/${postId}`);
-      Toast(res.message);
+      const res = await API.delete(`/api/posts/${postId}`);
+      alert(res.data.message);
     } catch (error) {
       console.log(error);
     } finally {

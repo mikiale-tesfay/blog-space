@@ -1,4 +1,5 @@
 import { API } from "@/api/Axios";
+import StudentSidebar from "@/components/layout/StudentSidebar";
 import { BookOpen, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -37,18 +38,17 @@ const SAssignments = () => {
 
   return (
     <div>
+      <StudentSidebar />
       {/* Assessments section */}
-      <div className="mt-8 card">
+      <div className="mt-8 px-3">
         <header className="flex items-center justify-between mb-5">
-          <h2 className="mb-4 text-xl font-bold">ASSESSMENTS</h2>
-          <button className="btn btn-primary">Add Assignment</button>
+          <h2 className="mb-4 text-lg font-bold">ASSESSMENTS</h2>
         </header>
 
         {assessments.length === 0 ? (
-          <div className="card">
-            <div className="flex flex-col items-center justify-center p-5 text-gray-500 gap-">
-              <BookOpen size={40} className="" />
-              <h2 className="text-lg italic font-semibold">No quizzes yet !</h2>
+          <div className="">
+            <div className="flex flex-col justify-center text-gray-500">
+              <h2 className="text-lg italic font-semibold">No Assessments yet !</h2>
             </div>
           </div>
         ) : (

@@ -1,4 +1,5 @@
 import { API } from "@/api/Axios";
+import StudentSidebar from "@/components/layout/StudentSidebar";
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -14,15 +15,19 @@ const Chapters = () => {
     fetchChapters();
   }, [subjectId]);
   return (
-    <div className="max-w-5xl py-3 mx-auto">
-      <div>
-        {chapters.map((cha) => (
-          <div key={cha._id}>
-            <h2>{cha.name}</h2>
-          </div>
-        ))}
+    <>
+      <StudentSidebar />
+      <div className="max-w-5xl py-3 mx-auto">
+        <h2>Chapters</h2>
+        <div>
+          {chapters.map((cha) => (
+            <div key={cha._id}>
+              <h2>{cha.name}</h2>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

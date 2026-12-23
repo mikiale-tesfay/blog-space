@@ -8,10 +8,11 @@ import ThemeToggle from "@/context/Toggle";
 
 // Simplified navigation items
 const NAV_ITEMS = [
-  { path: "/teacher-dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { path: "/teacher-dashboard", label: "Students", icon: LayoutDashboard },
   { path: "/teacher-dashboard/assessments", label: "Assessments", icon: FileText },
   { path: "/teacher-dashboard/quizzes", label: "Quizzes", icon: FolderOpen },
   { path: "/teacher-dashboard/groups", label: "Groups", icon: FileText },
+  { path: "/teacher-dashboard/class", label: "Class", icon: LayoutDashboard },
 ];
 
 // Custom hook for teacher data
@@ -67,8 +68,8 @@ const TeacherSidebar = () => {
     <>
       {/* Sidebar */}
       <div
-        className={` ${sidebarOpen ? "w-full max-w-70" : "max-md:w-0"}
-          fixed top-0 left-0 bg-background border-r h-screen border-border transition-all duration-300 z-40 w-72 shadow-lg        
+        className={` ${sidebarOpen ? "w-full min-w-70 max-w-70" : "max-md:w-0"}
+          fixed lg:sticky top-0 left-0 bg-background border- h-screen border-border transition-all duration-300 z-40 w-72 shadow-lg        
           md:relative md:w-auto md:shadow-none md:translate-x-0
         `}
       >

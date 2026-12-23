@@ -21,10 +21,6 @@ const studentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    attendance: {
-      type: Number,
-      default: 0,
-    },
   },
 
   { timestamps: true },

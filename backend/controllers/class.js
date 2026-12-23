@@ -41,7 +41,7 @@ export const getClass = async (req, res) => {
   }
 };
 
-export const getTeacherClasses = async (req, res) => {
+export const getMyClasses = async (req, res) => {
   try {
     const teacherId = req.user._id;
 
@@ -49,7 +49,7 @@ export const getTeacherClasses = async (req, res) => {
       return res.status(404).json({ message: "Teacher ID Missing" });
     }
 
-    const classes = await Class.find({ teacher: teacherId });
+    const classes = await Class.find();
 
     res.status(200).json({ classes });
   } catch (error) {

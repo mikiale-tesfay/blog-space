@@ -3,7 +3,7 @@ import { API } from "../../api/Axios";
 import { Link } from "react-router-dom";
 import Footer from "../../components/Footer";
 import DotLoader from "@/components/Loaders/DotLoader";
-import FollowBtn from "@/components/FollowBtn";
+import FollowBtn from "@/components/buttons/FollowBtn";
 import Navbar from "@/components/Navbar";
 
 const AllUsers = () => {

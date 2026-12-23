@@ -2,6 +2,10 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/userModel.js";
+import Student from "../models/students.js";
+import Teacher from "../models/teachers.js";
+import Class from "../models/class.js";
+import Department from "../models/curricullum/Department.js";
 
 import { upload } from "../config/cloudinary.js";
 import { cloudinary } from "../config/cloudinary.js";
@@ -52,7 +56,7 @@ export const registerUser = [
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(password, salt);
 
-      // MISSING STEP: Upload the file to Cloudinary
+      // Upload the file to Cloudinary
       if (req.file) {
         const result = await cloudinary.uploader.upload(req.file?.path, {
           folder: "user_profiles", // Optional: organizes images in Cloudinary
@@ -128,4 +132,96 @@ const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: "30d",
   });
+};
+
+/*@desc    Register student or teacher with role + academic details
+  @route   POST /api/users/register-role
+  @access  Public */
+export const registerWithRole = async (req, res) => {
+  try {
+    const { name, email, password, role, schoolId, departmentId, classId, subjectId, classes } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    if (!["student", "teacher"].includes(role)) {
+      return res.status(400).json({ message: "Role must be student or teacher" });
+    }
+
+    const userExists = await User.findOne({ email });
+    if (userExists) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
+    // Role-specific requirements validated before creating the user
+    let classDoc = null;
+    if (role === "student") {
+      if (!classId) {
+        return res.status(400).json({ message: "classId is required for students" });
+      }
+      classDoc = await Class.findById(classId);
+      if (!classDoc) {
+        return res.status(404).json({ message: "Class not found" });
+      }
+    }
+
+    if (role === "teacher") {
+      if (!subjectId) {
+        return res.status(400).json({ message: "subjectId is required for teachers" });
+      }
+      if (!classes || (Array.isArray(classes) && classes.length === 0)) {
+        return res.status(400).json({ message: "Please select at least one class" });
+      }
+    }
+
+    // Validate school -> department chain when provided
+    if (departmentId) {
+      const department = await Department.findById(departmentId);
+      if (!department) {
+        return res.status(404).json({ message: "Department not found" });
+      }
+      if (schoolId && department.schoolId && department.schoolId.toString() !== schoolId) {
+        return res.status(400).json({ message: "Department does not belong to the selected school" });
+      }
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role,
+    });
+
+    if (role === "student") {
+      await Student.create({
+        accountId: user._id,
+        classId,
+        department: classDoc.department || "",
+      });
+    }
+
+    if (role === "teacher") {
+      await Teacher.create({
+        accountId: user._id,
+        subjectId,
+        classes: Array.isArray(classes) ? classes : [classes],
+      });
+    }
+
+    res.status(201).json({
+      _id: user.id,
+      name: user.name,
+      email: user.email,
+      profile_img: user.profile_img,
+      role: user.role,
+      token: generateToken(user._id),
+    });
+  } catch (error) {
+    console.error("Register with role error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
 };
