@@ -1,13 +1,14 @@
 import { API } from "@/api/Axios";
+import { useAuthStore } from "@/store/useAuthStore";
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 const Departments = () => {
+  const user = useAuthStore((s) => s.user);
   const [departments, setDepartments] = useState([]);
-  const [schools, setSchools] = useState([]);
 
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
-  const [schoolId, setSchoolId] = useState("");
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -15,9 +16,8 @@ const Departments = () => {
 
   const fetchData = async () => {
     try {
-      const [departmentsRes, schoolsRes] = await Promise.all([API.get("/api/departments"), API.get("/api/schools/manage")]);
+      const departmentsRes = await API.get(`/api/departments?schoolId=${user?.schoolId}`);
       setDepartments(departmentsRes.data.departments || []);
-      setSchools(schoolsRes.data.schools || []);
     } catch (error) {
       console.log(error);
       setError("Failed to load data");
@@ -44,11 +44,10 @@ const Departments = () => {
       await API.post("/api/departments", {
         name: name.trim(),
         code: code.trim(),
-        schoolId: schoolId || undefined,
+        schoolId: user?.schoolId,
       });
       setName("");
       setCode("");
-      setSchoolId("");
       setSuccess("Department created successfully");
       fetchData();
     } catch (error) {
@@ -99,27 +98,7 @@ const Departments = () => {
               disabled={isLoading}
             />
           </div>
-          <div>
-            <label htmlFor="school" className="block mb-2 text-sm font-medium">
-              School
-            </label>
-            <select
-              id="school"
-              value={schoolId}
-              onChange={(e) => setSchoolId(e.target.value)}
-              className="w-full px-3 py-2 border rounded"
-              disabled={isLoading}
-            >
-              <option value="">Select a school</option>
-              {schools.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
-        {schools.length === 0 && <p className="mt-2 text-xs text-gray-500">No schools yet — school creation comes with admin setup.</p>}
 
         {error && (
           <div className="p-2 mt-4 border border-red-300 bg-red-50">
@@ -145,11 +124,15 @@ const Departments = () => {
       ) : (
         <div className="space-y-2">
           {departments.map((d) => (
-            <div key={d._id} className="flex items-center gap-4 p-3 border rounded">
+            <Link
+              key={d._id}
+              to={`/admin/departments/${d._id}`}
+              className="flex items-center gap-4 p-3 border rounded hover:bg-gray-50"
+            >
               <span className="font-medium">{d.name}</span>
               {d.code && <span className="text-sm text-gray-500">{d.code}</span>}
               {d.schoolId?.name && <span className="text-sm text-gray-500">({d.schoolId.name})</span>}
-            </div>
+            </Link>
           ))}
         </div>
       )}

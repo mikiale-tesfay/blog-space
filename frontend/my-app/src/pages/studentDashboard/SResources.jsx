@@ -54,7 +54,7 @@ const SResources = () => {
   useEffect(() => {
     const getStudent = async () => {
       try {
-        const res = await API.get(`/api/students/get-me`);
+        const res = await API.get(`/api/students/me`);
         setStudent(res.data.student || {});
       } catch (err) {
         console.error("Error fetching student profile:", err);
@@ -64,7 +64,7 @@ const SResources = () => {
   }, []);
 
   // Fetch resources
-  const id = student?.classId;
+  const id = student?.classId?._id;
   useEffect(() => {
     if (!id) return;
     const getResources = async () => {

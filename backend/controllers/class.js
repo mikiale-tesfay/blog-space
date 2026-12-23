@@ -1,12 +1,13 @@
 import Class from "../models/class.js";
+import Department from "../models/curricullum/Department.js";
 import Group from "../models/groupModel.js";
 import Quiz from "../models/quizModel.js";
-import Student from "../models/students.js";
+import User from "../models/userModel.js";
 
 export const createClass = async (req, res) => {
   try {
-    const { department, name } = req.body;
-    if (!department || !name) {
+    const { departmentId, department, name } = req.body;
+    if (!name || (!departmentId && !department)) {
       return res.status(400).json({ message: "please include name and department of the class" });
     }
 
@@ -14,10 +15,29 @@ export const createClass = async (req, res) => {
       return res.status(403).json({ message: "sorry, You are not admin." });
     }
 
+    // Resolve the department: prefer id, fall back to name lookup within the caller's school
+    let deptDoc = null;
+    if (departmentId) {
+      deptDoc = await Department.findById(departmentId);
+      if (!deptDoc) {
+        return res.status(404).json({ message: "Department not found" });
+      }
+    } else if (department) {
+      const deptFilter = req.user?.schoolId ? { schoolId: req.user.schoolId } : {};
+      deptDoc = await Department.findOne({ name: department, ...deptFilter });
+    }
+
+    // Institution admins can only create classes under their own school's departments
+    if (req.user?.schoolId && deptDoc?.schoolId && deptDoc.schoolId.toString() !== req.user.schoolId.toString()) {
+      return res.status(403).json({ message: "This department belongs to a different school." });
+    }
+
     const newClass = await Class.create({
       teacher: req.user?._id,
-      department,
+      department: deptDoc?.name || department,
+      departmentId: deptDoc?._id || null,
       name,
+      schoolId: req.user?.schoolId || deptDoc?.schoolId || null,
     });
     await newClass.populate("name");
 
@@ -32,7 +52,10 @@ export const createClass = async (req, res) => {
 export const getClass = async (req, res) => {
   const { classId } = req.params;
   try {
-    const classRoom = await Class.findById(classId);
+    const classRoom = await Class.findById(classId).populate({
+      path: "departmentId",
+      populate: { path: "schoolId", select: "name code" },
+    });
 
     res.status(200).json({ classRoom });
   } catch (error) {
@@ -49,7 +72,12 @@ export const getMyClasses = async (req, res) => {
       return res.status(404).json({ message: "Teacher ID Missing" });
     }
 
-    const classes = await Class.find();
+    const teacherProfile = await User.findById(teacherId).select("classes");
+    // if (!teacherProfile || teacherProfile.role !== "teacher") {
+    //   return res.status(404).json({ message: "Teacher profile not found" });
+    // }
+
+    const classes = await Class.find({ _id: { $in: teacherProfile.classes || [] } });
 
     res.status(200).json({ classes });
   } catch (error) {
@@ -60,7 +88,11 @@ export const getMyClasses = async (req, res) => {
 
 export const getClasses = async (req, res) => {
   try {
-    const classes = await Class.find();
+    // Scope to the caller's school when logged in, or an explicit ?schoolId= (registration).
+    // Platform admin / anonymous callers get all classes.
+    const schoolId = req.user?.schoolId || req.query.schoolId || null;
+    const filter = schoolId ? { schoolId } : {};
+    const classes = await Class.find(filter).populate("departmentId", "name code").sort({ createdAt: -1 });
     res.status(200).json({ classes });
   } catch (error) {
     console.log(error);
@@ -83,14 +115,11 @@ export const createGroup = async (req, res) => {
       subjectId,
     });
 
-    await Student.updateMany({ _id: { $in: students } }, { $set: { group: group._id } });
+    await User.updateMany({ _id: { $in: students } }, { $set: { group: group._id } });
 
     await group.populate({
       path: "students",
-      populate: {
-        path: "accountId",
-        select: "name email profile_pic",
-      },
+      select: "name email profile_img",
     });
     res.status(200).json({ message: "Group created successfully" });
   } catch (error) {
@@ -104,10 +133,7 @@ export const getGroups = async (req, res) => {
     const { classId, subjectId } = req.params;
     const groups = await Group.find({ classId, subjectId }).populate({
       path: "students",
-      populate: {
-        path: "accountId",
-        select: "name email profile_pic",
-      },
+      select: "name email profile_img",
     });
     res.status(200).json({ groups });
   } catch (error) {
@@ -126,7 +152,7 @@ export const removeStudentFromGroup = async (req, res) => {
     group.students.pull(studentId);
     await group.save();
 
-    await Student.findByIdAndUpdate(studentId, { group: null });
+    await User.findByIdAndUpdate(studentId, { group: null });
     res.status(200).json({ message: "Student removed from group successfully" });
   } catch (error) {
     console.log(error);
@@ -155,7 +181,7 @@ export const addStudentsToGroup = async (req, res) => {
       }
     });
 
-    await Student.updateMany({ _id: { $in: studentsIds } }, { $set: { group: groupId } });
+    await User.updateMany({ _id: { $in: studentsIds } }, { $set: { group: groupId } });
     group.students.push(studentsIds);
     await group.save();
     res.status(201).json({ message: "Student added to group successfully" });
@@ -171,7 +197,7 @@ export const deleteGroup = async (req, res) => {
 
     const group = await Group.findById(groupId);
 
-    await Student.updateMany({ _id: { $in: group.students } }, { $set: { group: null } });
+    await User.updateMany({ _id: { $in: group.students } }, { $set: { group: null } });
 
     await Group.findByIdAndDelete(groupId);
     if (!group) {
@@ -225,6 +251,20 @@ export const getQuiz = async (req, res) => {
     const { quizId } = req.params;
     const quiz = await Quiz.findById(quizId).populate("createdBy", "name email");
     res.status(200).json({ quiz });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const deleteQuiz = async (req, res) => {
+  try {
+    const { classId, quizId } = req.params;
+    const quiz = await Quiz.findOneAndDelete({ _id: quizId, classId });
+    if (!quiz) {
+      return res.status(404).json({ message: "Quiz not found" });
+    }
+    res.status(200).json({ message: "Quiz deleted successfully" });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server error" });

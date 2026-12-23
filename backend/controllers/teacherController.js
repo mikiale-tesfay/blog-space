@@ -1,5 +1,6 @@
 import Class from "../models/class.js";
-import Teacher from "../models/teachers.js";
+import Department from "../models/curricullum/Department.js";
+import Subject from "../models/curricullum/Subject.js";
 import User from "../models/userModel.js";
 
 export const createTeacher = async (req, res) => {
@@ -10,30 +11,29 @@ export const createTeacher = async (req, res) => {
       return res.status(400).json({ message: "Subject is required to create teacher" });
     }
 
-    if (!classes) {
+    if (!classes || (Array.isArray(classes) && classes.length === 0)) {
       return res.status(400).json({ message: "Please select your Classes." });
     }
 
-    const alreadyExist = await Teacher.findOne({ accountId: req.user._id });
-    if (alreadyExist) {
+    if (req.user.subjectId || req.user.role === "teacher") {
       return res.status(400).json({ message: "Teacher already existed" });
     }
 
-    const user = await User.findById(req.user._id);
-    if (user.role !== "user") {
+    if (req.user.role !== "user") {
       return res.status(403).json({ message: `${req.user.role}s are not able to register as teacher.` });
     }
 
-    const teacher = await Teacher.create({
-      accountId: req.user._id,
-      classes,
-      subjectId,
-    });
+    const teacher = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        role: "teacher",
+        subjectId,
+        classes: Array.isArray(classes) ? classes : [classes],
+      },
+      { new: true },
+    ).select("-password");
 
-    await User.findByIdAndUpdate(req.user._id, { role: "teacher" });
-
-    teacher.populate("accountId", "name email profile_img");
-    res.status(201).json({ message: "teacher created successfully." });
+    res.status(201).json({ message: "teacher created successfully.", teacher });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server error" });
@@ -42,8 +42,14 @@ export const createTeacher = async (req, res) => {
 
 export const getTeachers = async (req, res) => {
   try {
-    const teachers = await Teacher.find()
-      .populate("accountId", "name email profile_pic")
+    // Institution admins only see teachers whose account belongs to their school
+    const filter = { role: "teacher" };
+    if (req.user?.schoolId) {
+      filter.schoolId = req.user.schoolId;
+    }
+
+    const teachers = await User.find(filter)
+      .select("name email profile_img subjectId classes schoolId")
       .populate("subjectId", "name code")
       .populate("classes", "name department");
 
@@ -56,8 +62,10 @@ export const getTeachers = async (req, res) => {
 
 export const getTeacher = async (req, res) => {
   try {
-    const accountId = req.user._id;
-    const teacher = await Teacher.findOne({ accountId }).populate("accountId", "name email profile_img").populate("classes", "department section");
+    const teacher = await User.findById(req.user._id)
+      .select("name email profile_img role subjectId classes schoolId")
+      .populate("subjectId", "name code")
+      .populate("classes", "name department");
 
     res.status(200).json({ success: true, teacher });
   } catch (error) {
@@ -78,38 +86,13 @@ export const assignSubject = async (req, res) => {
       });
     }
 
-    // Check if teacher exists and add subject in one query
-    // const teacher = await Teacher.findByIdAndUpdate(
-    //   teacherId,
-    //   {
-    //     $addToSet: { subjects: subjectId }, // Prevents duplicates
-    //   },
-    //   {
-    //     new: true, // Return updated document
-    //     runValidators: true,
-    //   },
-    // ).populate("subjects");
-
-    const teacher = await Teacher.findByIdAndUpdate(teacherId, { subjectId: subjectId });
+    const teacher = await User.findByIdAndUpdate(teacherId, { subjectId: subjectId });
 
     if (!teacher) {
       return res.status(404).json({
         message: "Teacher not found",
       });
     }
-
-    // Check if subject exists (optional - but good practice)
-    // const subject = await Subject.findById(subjectId);
-    // if (!subject) {
-    //   // Remove the subject we just added since it doesn't exist
-    //   await Teacher.findByIdAndUpdate(teacherId, {
-    //     $pull: { subjects: subjectId },
-    //   });
-
-    //   return res.status(404).json({
-    //     message: "Subject not found",
-    //   });
-    // }
 
     res.status(200).json({
       success: true,
@@ -127,8 +110,7 @@ export const assignSubject = async (req, res) => {
 
 export const getTeacherSubject = async (req, res) => {
   try {
-    const teacher = await Teacher.findOne({ accountId: req.user._id }).populate("subectId", "name");
-    const classes = await Class.find({});
+    const teacher = await User.findById(req.user._id).select("subjectId classes").populate("subjectId", "name");
 
     res.status(200).json({
       success: true,
@@ -156,7 +138,8 @@ export const adminCreateTeacher = async (req, res) => {
       return res.status(400).json({ message: "subjectId is required" });
     }
 
-    if (!classes || (Array.isArray(classes) && classes.length === 0)) {
+    const classIds = Array.isArray(classes) ? classes : [classes];
+    if (!classes || classIds.length === 0) {
       return res.status(400).json({ message: "Please select at least one class." });
     }
 
@@ -171,20 +154,54 @@ export const adminCreateTeacher = async (req, res) => {
       return res.status(404).json({ message: "User not found. The person must register an account first." });
     }
 
-    const alreadyExist = await Teacher.findOne({ accountId: user._id });
-    if (alreadyExist) {
+    // Institution admins can only assign users, subjects and classes from their own school
+    const schoolId = req.user.schoolId || null;
+    if (schoolId) {
+      if (user.schoolId && user.schoolId.toString() !== schoolId.toString()) {
+        return res.status(403).json({ message: "This user belongs to a different school." });
+      }
+
+      const subjectDoc = await Subject.findById(subjectId);
+      if (!subjectDoc) {
+        return res.status(404).json({ message: "Subject not found" });
+      }
+      let subjectSchoolId = subjectDoc.schoolId;
+      if (!subjectSchoolId && subjectDoc.department) {
+        const dept = await Department.findById(subjectDoc.department);
+        subjectSchoolId = dept?.schoolId || null;
+      }
+      if (subjectSchoolId && subjectSchoolId.toString() !== schoolId.toString()) {
+        return res.status(403).json({ message: "This subject belongs to a different school." });
+      }
+
+      const classDocs = await Class.find({ _id: { $in: classIds } });
+      for (const c of classDocs) {
+        if (c.schoolId && c.schoolId.toString() !== schoolId.toString()) {
+          return res.status(403).json({ message: "One or more classes belong to a different school." });
+        }
+        // Backfill the class's school if it was created before schoolId existed
+        if (!c.schoolId) {
+          c.schoolId = schoolId;
+          await c.save();
+        }
+      }
+    }
+
+    if (user.subjectId || user.role === "teacher") {
       return res.status(400).json({ message: "This user is already registered as a teacher." });
     }
 
-    const teacher = await Teacher.create({
-      accountId: user._id,
-      subjectId,
-      classes: Array.isArray(classes) ? classes : [classes],
-    });
+    const teacher = await User.findByIdAndUpdate(
+      user._id,
+      {
+        role: "teacher",
+        subjectId,
+        classes: classIds,
+        schoolId: schoolId || user.schoolId || null,
+      },
+      { new: true },
+    ).select("-password");
 
-    await User.findByIdAndUpdate(user._id, { role: "teacher" });
-
-    teacher.populate("accountId", "name email profile_img");
     res.status(201).json({ message: "Teacher created successfully.", teacher });
   } catch (error) {
     console.log(error);

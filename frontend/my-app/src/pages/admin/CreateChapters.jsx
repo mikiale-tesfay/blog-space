@@ -23,7 +23,7 @@ const CreateChapters = () => {
     const fetchSubjects = async () => {
       setIsLoading(true);
       try {
-        const response = await API.get("/api/subjects");
+        const response = await API.get("/api/subjects/admin");
         setSubjects(response.data.subjects || []);
       } catch (err) {
         console.error("Error fetching subjects:", err);

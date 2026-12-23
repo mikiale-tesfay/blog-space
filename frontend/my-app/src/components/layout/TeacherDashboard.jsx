@@ -4,10 +4,11 @@ import TeacherTopbar from "./TeacherTopbar";
 import TeacherSidebar from "./TeacherSidebar";
 import SelectClass from "@/pages/TeacherDashboard/SelectClass";
 import { API } from "@/api/Axios";
+import { useSelectStore } from "@/store/store";
 
 const TeacherDashboard = () => {
-  // If Zustand Selected Class !== one of Teachers class
-  const [selectClassModal, setSelectClassModal] = useState(true);
+  // Only block on class selection when nothing is stored yet
+  const [selectClassModal, setSelectClassModal] = useState(() => !useSelectStore.getState().selectedClass);
 
   // Fetch Teacher Classes
   const [classes, setClasses] = useState([]);

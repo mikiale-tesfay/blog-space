@@ -1,7 +1,9 @@
 import { API } from "@/api/Axios";
+import { useAuthStore } from "@/store/useAuthStore";
 import React, { useEffect, useState } from "react";
 
 const Classes = () => {
+  const user = useAuthStore((s) => s.user);
   const [classes, setClasses] = useState([]);
   const [departments, setDepartments] = useState([]);
 
@@ -15,7 +17,7 @@ const Classes = () => {
   useEffect(() => {
     const init = async () => {
       try {
-        const [classesRes, departmentsRes] = await Promise.all([API.get("/api/classes"), API.get("/api/departments")]);
+        const [classesRes, departmentsRes] = await Promise.all([API.get("/api/classes"), API.get(`/api/departments?schoolId=${user?.schoolId}`)]);
         setClasses(classesRes.data.classes || []);
         setDepartments(departmentsRes.data.departments || []);
       } catch (error) {

@@ -8,6 +8,10 @@ const subjectSchema = mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Department",
     },
+    schoolId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "School",
+    },
     chapters: [
       {
         type: mongoose.Schema.Types.ObjectId,

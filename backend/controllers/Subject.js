@@ -1,4 +1,5 @@
 import Chapter from "../models/curricullum/Chapter.js";
+import Department from "../models/curricullum/Department.js";
 import Subject from "../models/curricullum/Subject.js";
 import SubjectClass from "../models/curricullum/subjectClassTeacher.js";
 
@@ -14,10 +15,18 @@ export const createSubject = async (req, res) => {
       return res.status(403).json({ message: "sorry, You are not admin." });
     }
 
+    // Resolve the school: prefer the department's school, fall back to the caller's
+    let schoolId = req.user?.schoolId || null;
+    if (department) {
+      const dept = await Department.findById(department);
+      if (dept?.schoolId) schoolId = dept.schoolId;
+    }
+
     const newSubject = await Subject.create({
       name,
       code,
       department,
+      schoolId,
     });
 
     res.status(200).json({ subject: newSubject, message: "Subject created successfully" });
@@ -27,15 +36,70 @@ export const createSubject = async (req, res) => {
   }
 };
 
-// FOR ADMIN
+// Super Admin / ME
 export const getAllSubjects = async (req, res) => {
+  try {
+    // Check if user is admin (optional)
+    if (req.user.role !== "super_admin") {
+      return res.status(403).json({ message: "Access denied. Super Admin only." });
+    }
+
+    const subjects = await Subject.find().populate("department", "name code");
+
+    res.status(200).json({
+      success: true,
+      count: subjects.length,
+      subjects,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// FOR ADMIN
+export const getSubjectsForAdmin = async (req, res) => {
   try {
     // Check if user is admin (optional)
     // if (req.user.role === "student") {
     //   return res.status(403).json({ message: "Access denied. Admin only." });
     // }
 
-    const subjects = await Subject.find().populate("department", "name code");
+    // Scope to the caller's school when logged in, or an explicit ?schoolId= (registration).
+    // Platform admin / anonymous callers get all subjects.
+    const schoolId = req.user?.schoolId || req.query.schoolId || null;
+
+    let filter = {};
+    if (schoolId) {
+      // Include subjects stamped with schoolId plus legacy ones reachable via their department
+      const deptIds = await Department.find({ schoolId }).distinct("_id");
+      filter = { $or: [{ schoolId }, { department: { $in: deptIds } }] };
+    }
+
+    const subjects = await Subject.find(filter).populate("department", "name code");
+
+    res.status(200).json({
+      success: true,
+      count: subjects.length,
+      subjects,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// FOR ADMIN
+export const getSubjectsForStudent = async (req, res) => {
+  try {
+    // const schoolId = req.user.schoolId || req.query.schoolId || null;
+    const departmentId = req.user?.departmentId || req.query.departmentId || null;
+
+    if (!departmentId) {
+      return res.status(404).json({ message: "Department Id is needed to get Sbjects." });
+    }
+
+    const subjects = await Subject.find({ department: departmentId }).populate("department", "name code");
 
     res.status(200).json({
       success: true,
@@ -168,14 +232,3 @@ export const getSubjectChapters = async (req, res) => {
 
   res.status(200).json({ chapters });
 };
-/* 
-  export const create = async (req, res) => {};
-
-  export const getAll = async (req, res) => {};
-
-  export const get = async (req, res) => {};
-
-  export const update = async (req, res) => {};
-
-  export const deleteA = async (req, res) => {};
-*/

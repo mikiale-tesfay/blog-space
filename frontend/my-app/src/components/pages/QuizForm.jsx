@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { API } from "@/api/Axios";
 
-const QuizForm = ({ classId, subjectId }) => {
+const QuizForm = ({ classId, subjectId, onDone }) => {
   // Quiz Metadata States
   const [title, setTitle] = useState("");
   const [topic, setTopic] = useState("");
@@ -74,6 +74,7 @@ const QuizForm = ({ classId, subjectId }) => {
       alert(`Quiz successfully saved as ${statusType}!`);
       // Optional: Clear form on success
       if (statusType === "Published") setQuestions([]);
+      onDone?.();
     } catch (error) {
       console.error(error);
       alert("Failed to save quiz.");

@@ -1,33 +1,108 @@
 import { API } from "@/api/Axios";
+import React, { useState } from "react";
 
-const AssessmentForm = ({ classId, subjectId }) => {
-  const createAssessment = async () => {
+const AssessmentForm = ({ classId, subjectId, onDone }) => {
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!title.trim()) {
+      setError("Title is required");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
     try {
-      const res = await API.post(`/api/classes/assessments`, {
+      await API.post(`/api/classes/${classId}/assessments`, {
         classId,
         subjectId,
-        title: "Chemistry: Arhenius Acid-Base Definitions",
-        tags: ["Tag 1", "Tag 2"],
-        content:
-          "Lorem ipsum dolor sit amet consectetur adipisicing elit. Nihil atque tempora ipsa odio architecto porro. Eligendi labore quibusdam, incidunt at quod saepe. Quo deleniti, laboriosam omnis temporibus voluptas, id illo pariatur unde harum modi eos facilis suscipit numquam, dolor eligendi maxime similique quam consectetur? Optio magnam ullam eos illum exercitationem nesciunt adipisci quidem nam ipsa nobis culpa odit dolor veniam nisi fugit voluptas, similique vel ex ea delectus? Nemo esse reprehenderit qui nesciunt assumenda at vero eos quae sint ipsa quibusdam quos tenetur, dolorem ullam sequi voluptatem animi rem expedita dolorum aliquid explicabo autem fugiat! Dolore quaerat dolorum expedita officia?",
-        dueDate: "12, july, 2026",
+        title: title.trim(),
+        content: content.trim(),
+        dueDate: dueDate || undefined,
+        instructions: [],
+        tags: [],
       });
-
-      alert("Success: ", res.data.message);
-      console.log(res.data);
+      onDone?.();
     } catch (error) {
-      alert(error.response?.data?.message);
+      console.log(error);
+      setError(error.response?.data?.message || "Failed to create assessment");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div>
-      <button onClick={createAssessment} className="m-3 btn btn-primary">
-        Create Assignment
-      </button>
+    <form onSubmit={handleSubmit} className="max-w-2xl p-4 border rounded">
+      <h2 className="mb-4 text-lg font-bold">Create Assessment</h2>
 
-      {/* Group Ass: */}
-    </div>
+      {error && (
+        <div className="p-2 mb-4 border border-red-300 bg-red-50">
+          <span className="text-sm">{error}</span>
+        </div>
+      )}
+
+      <div className="mb-4">
+        <label htmlFor="assTitle" className="block mb-2 text-sm font-medium">
+          Title
+        </label>
+        <input
+          id="assTitle"
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g. Essay 1: Cell Biology"
+          className="w-full px-3 py-2 border rounded"
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="assContent" className="block mb-2 text-sm font-medium">
+          Instructions / Content
+        </label>
+        <textarea
+          id="assContent"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder="Describe the assignment, requirements, marking scheme..."
+          rows={6}
+          className="w-full px-3 py-2 border rounded"
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="assDueDate" className="block mb-2 text-sm font-medium">
+          Due Date
+        </label>
+        <input
+          id="assDueDate"
+          type="date"
+          value={dueDate}
+          onChange={(e) => setDueDate(e.target.value)}
+          className="w-full px-3 py-2 border rounded"
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div className="flex gap-2">
+        <button type="submit" className="px-4 py-2 border rounded hover:bg-gray-100" disabled={isSubmitting}>
+          {isSubmitting ? "Creating..." : "Create Assessment"}
+        </button>
+        {onDone && (
+          <button type="button" onClick={onDone} className="px-4 py-2 border rounded hover:bg-gray-100" disabled={isSubmitting}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
   );
 };
 

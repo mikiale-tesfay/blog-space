@@ -1,6 +1,6 @@
 import express from "express";
 
-import { protect } from "../middleware/authMiddleware.js";
+import { optionalProtect, protect } from "../middleware/authMiddleware.js";
 import {
   createClass,
   createGroup,
@@ -13,6 +13,7 @@ import {
   createQuiz,
   getQuizzes,
   getQuiz,
+  deleteQuiz,
   getMyClasses,
 } from "../controllers/class.js";
 import { createAssessment, deleteAssessment, getAssessment, getSubjectAssessments, updateAssessment } from "../controllers/assessment.js";
@@ -23,7 +24,7 @@ const classRoutes = express.Router();
 
 // HINT! verify teacher admin or staff
 classRoutes.post("/", protect, createClass);
-classRoutes.get("/", getClasses);
+classRoutes.get("/", optionalProtect, getClasses);
 classRoutes.get("/get-my-classes", protect, getMyClasses);
 classRoutes.get("/:classId", getClass);
 
@@ -41,8 +42,7 @@ classRoutes.delete("/:classId/groups/:groupId/remove-student", protect, removeSt
 classRoutes.post("/:classId/quizzes", protect, createQuiz);
 classRoutes.get("/class/quizzes/:quizId", protect, getQuiz);
 classRoutes.get("/:classId/quizzes/:subjectId", protect, getQuizzes);
-// classRoutes.put("/:classId/quizzes/:quizId", protect, updateQuiz);
-// classRoutes.delete("/:classId/quizzes/:quizId", protect, deleteQuiz);
+classRoutes.delete("/:classId/quizzes/:quizId", protect, deleteQuiz);
 
 // Assessment
 classRoutes.get("/class/assessments/:assessmentId", protect, getAssessment);

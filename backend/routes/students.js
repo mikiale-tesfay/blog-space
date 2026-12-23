@@ -4,7 +4,7 @@ import { createStudent, getStudents, studentGetMe, getAllstudents, adminCreateSt
 
 const studentsRouter = express.Router();
 
-studentsRouter.get("/get-me", protect, studentGetMe);
+studentsRouter.get("/me", protect, studentGetMe);
 studentsRouter.get("/all", protect, getAllstudents);
 studentsRouter.post("/admin", protect, adminCreateStudent);
 studentsRouter.post("/", protect, createStudent); //verify teacher

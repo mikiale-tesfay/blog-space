@@ -20,13 +20,27 @@ export const protect = async (req, res, next) => {
       return next();
     } catch (error) {
       console.log(error);
-      res.status(401).json({ msg: "Not authorized, token failed" });
-    }
-
-    if (!token) {
-      res.status(401).json({ msg: "Not authorized, no token" });
+      return res.status(401).json({ msg: "Not authorized, token failed" });
     }
   }
+
+  res.status(401).json({ msg: "Not authorized, no token" });
+};
+
+// Sets req.user when a valid token is present, but always continues.
+// Used by endpoints that are public (e.g. registration) yet should scope
+// results to the caller's school when they happen to be logged in.
+export const optionalProtect = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer")) {
+    try {
+      const decoded = jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET);
+      req.user = await User.findById(decoded.id).select("-password");
+    } catch (error) {
+      // Invalid/expired token — treat as anonymous
+    }
+  }
+  next();
 };
 
 // Verify if the authenticated user is an administrator

@@ -2,11 +2,10 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/userModel.js";
-import Student from "../models/students.js";
-import Teacher from "../models/teachers.js";
 import Class from "../models/class.js";
 import Department from "../models/curricullum/Department.js";
 import School from "../models/curricullum/SchoolModel.js";
+import Subject from "../models/curricullum/Subject.js";
 
 import { upload } from "../config/cloudinary.js";
 import { cloudinary } from "../config/cloudinary.js";
@@ -16,7 +15,10 @@ import { cloudinary } from "../config/cloudinary.js";
   @access  Public */
 
 export const getUsers = async (req, res) => {
-  const users = await User.find().select("-password");
+  // Institution users see members of their own school plus unaffiliated accounts
+  // (schoolId: null) they can enroll; admins are never listed. Platform admin sees all.
+  const filter = req.user.schoolId ? { $or: [{ schoolId: req.user.schoolId }, { schoolId: null }], role: { $ne: "admin" } } : {};
+  const users = await User.find(filter).select("-password");
   // Exclude password field
 
   if (!users) {
@@ -116,6 +118,7 @@ export const loginUser = async (req, res) => {
       token: generateToken(user._id),
       role: user.role,
       schoolId: user.schoolId,
+      departmentId: user.departmentId,
     });
   } else {
     res.status(400).json({ msg: "Invalid credentials" });
@@ -166,6 +169,9 @@ export const registerWithRole = async (req, res) => {
       if (!classDoc) {
         return res.status(404).json({ message: "Class not found" });
       }
+      if (schoolId && classDoc.schoolId && classDoc.schoolId.toString() !== schoolId) {
+        return res.status(400).json({ message: "Class does not belong to the selected school" });
+      }
     }
 
     if (role === "teacher") {
@@ -174,6 +180,28 @@ export const registerWithRole = async (req, res) => {
       }
       if (!classes || (Array.isArray(classes) && classes.length === 0)) {
         return res.status(400).json({ message: "Please select at least one class" });
+      }
+
+      // Validate subject and classes belong to the selected school
+      const subjectDoc = await Subject.findById(subjectId);
+      if (!subjectDoc) {
+        return res.status(404).json({ message: "Subject not found" });
+      }
+      if (schoolId && subjectDoc.schoolId && subjectDoc.schoolId.toString() !== schoolId) {
+        return res.status(400).json({ message: "Subject does not belong to the selected school" });
+      }
+      if (!subjectDoc.schoolId && subjectDoc.department) {
+        const subjectDept = await Department.findById(subjectDoc.department);
+        if (schoolId && subjectDept?.schoolId && subjectDept.schoolId.toString() !== schoolId) {
+          return res.status(400).json({ message: "Subject does not belong to the selected school" });
+        }
+      }
+
+      const classDocs = await Class.find({ _id: { $in: Array.isArray(classes) ? classes : [classes] } });
+      for (const c of classDocs) {
+        if (schoolId && c.schoolId && c.schoolId.toString() !== schoolId) {
+          return res.status(400).json({ message: "One or more classes do not belong to the selected school" });
+        }
       }
     }
 
@@ -197,23 +225,15 @@ export const registerWithRole = async (req, res) => {
       password: hashedPassword,
       role,
       schoolId: schoolId || null,
-    });
-
-    if (role === "student") {
-      await Student.create({
-        accountId: user._id,
+      ...(role === "student" && {
         classId,
-        department: classDoc.department || "",
-      });
-    }
-
-    if (role === "teacher") {
-      await Teacher.create({
-        accountId: user._id,
+        departmentId: departmentId || null,
+      }),
+      ...(role === "teacher" && {
         subjectId,
         classes: Array.isArray(classes) ? classes : [classes],
-      });
-    }
+      }),
+    });
 
     res.status(201).json({
       _id: user.id,

@@ -1,7 +1,9 @@
 import { API } from "@/api/Axios";
+import { useAuthStore } from "@/store/useAuthStore";
 import React, { useEffect, useState } from "react";
 
 const Subjects = () => {
+  const user = useAuthStore((s) => s.user);
   const [subjects, setSubjects] = useState([]);
   const [departments, setDepartments] = useState([]);
 
@@ -24,7 +26,7 @@ const Subjects = () => {
 
   const fetchSubjects = async () => {
     try {
-      const res = await API.get("/api/subjects");
+      const res = await API.get("/api/subjects/admin");
       setSubjects(res.data.subjects || []);
     } catch (error) {
       console.log(error);
@@ -35,7 +37,10 @@ const Subjects = () => {
   useEffect(() => {
     const init = async () => {
       try {
-        const [subjectsRes, departmentsRes] = await Promise.all([API.get("/api/subjects"), API.get("/api/departments")]);
+        const [subjectsRes, departmentsRes] = await Promise.all([
+          API.get("/api/subjects/admin"),
+          API.get(`/api/departments?schoolId=${user?.schoolId}`),
+        ]);
         setSubjects(subjectsRes.data.subjects || []);
         setDepartments(departmentsRes.data.departments || []);
       } catch (error) {
@@ -265,7 +270,11 @@ const Subjects = () => {
           {subjects.map((s) => (
             <div key={s._id} className="border rounded">
               {/* Subject row */}
-              <button type="button" onClick={() => toggleSubject(s._id)} className="flex items-center justify-between w-full p-3 text-left hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => toggleSubject(s._id)}
+                className="flex items-center justify-between w-full p-3 text-left hover:bg-gray-50"
+              >
                 <div>
                   <span className="font-medium">{s.name}</span>
                   {s.code && <span className="ml-2 text-sm text-gray-500">{s.code}</span>}

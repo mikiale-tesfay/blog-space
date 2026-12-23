@@ -1,17 +1,15 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { School, FileText, FolderOpen, Users, BookOpen, GraduationCap } from "lucide-react";
+import { School, FileText, GraduationCap } from "lucide-react";
 import { useToggleStore } from "@/store/toggle";
 import ThemeToggle from "@/context/Toggle";
+import { useAuthStore } from "@/store/useAuthStore";
 
 // Simplified navigation items
 const NAV_ITEMS = [
   { path: "/admin/school", label: "School", icon: School },
   { path: "/admin/departments", label: "Departments", icon: FileText },
-  { path: "/admin/classes", label: "Classes", icon: FolderOpen },
-  { path: "/admin/students", label: "Students", icon: Users },
   { path: "/admin/teachers", label: "Teachers", icon: GraduationCap },
-  { path: "/admin/subjects", label: "Subjects", icon: BookOpen },
 ];
 
 // Navigation Link Component
@@ -30,8 +28,9 @@ const NavLink = ({ to, icon: Icon, label, isActive }) => (
 // Main Component
 const AdminSidebar = () => {
   const navigate = useNavigate();
-  const sidebarOpen = useToggleStore((s) => s.teacherSidebarOpened);
-  const closeSidebar = useToggleStore((s) => s.closeTeacherSidebar);
+  const sidebarOpen = useToggleStore((s) => s.adminSidebarOpened);
+  const closeSidebar = useToggleStore((s) => s.closeAdminSidebar);
+  const logout = useAuthStore((s) => s.logout);
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(`${path}/`);
@@ -57,6 +56,17 @@ const AdminSidebar = () => {
           </div>
           <ThemeToggle />
           {/* Footer */}
+          <footer className="p-2">
+            <button
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+              className="px-3 py-2 rounded-xl w-full cursor-pointer border"
+            >
+              Logout
+            </button>
+          </footer>
           <div className="px-4 py-3 text-xs text-gray-400 border-t border-gray-100 md:hidden">v2.4.0 • Enterprise License</div>
         </div>
       </div>

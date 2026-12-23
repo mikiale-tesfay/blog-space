@@ -1,36 +1,35 @@
-import Group from "../models/groupModel.js";
-import Student from "../models/students.js";
-import Teacher from "../models/teachers.js";
+import Class from "../models/class.js";
+import Department from "../models/curricullum/Department.js";
 import User from "../models/userModel.js";
 
 export const createStudent = async (req, res) => {
   try {
-    const { classId } = req.body;
+    const { classId, schoolId, departmentId } = req.body;
 
     if (!classId) {
-      return res.status(201).json({ message: "Please provide classId." });
+      return res.status(400).json({ message: "Please provide classId." });
     }
 
-    const alreadyExist = await Student.findOne({ accountId: req.user._id });
-    if (alreadyExist) {
+    if (req.user.classId || req.user.role === "student") {
       return res.status(400).json({ message: "You are already registered. go to your class." });
     }
 
-    // check If User role is "user"
-    const user = await User.findById(req.user._id);
+    const classDoc = await Class.findById(classId);
+    if (!classDoc) {
+      return res.status(404).json({ message: "Class not found" });
+    }
 
-    // if (user.role !== "user") {
-    //   return res.status(403).json({ message: "Only users can be registered as students" });
-    // }
+    const student = await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        role: "student",
+        classId,
+        departmentId: departmentId || null,
+        schoolId: schoolId || req.user.schoolId || classDoc.schoolId || null,
+      },
+      { new: true },
+    ).select("-password");
 
-    const student = await Student.create({
-      accountId: req.user._id,
-      classId,
-    });
-
-    await User.findByIdAndUpdate(req.user._id, { role: "student" });
-
-    student.populate("accountId", "name email profile_img");
     res.status(201).json({ student, message: "student created successfully." });
   } catch (error) {
     console.log(error);
@@ -47,7 +46,15 @@ export const getStudents = async (req, res) => {
         message: "class ID is required",
       });
 
-    const students = await Student.find({ classId }).populate("accountId", "name email profile_img");
+    // Institution users can only view rosters of classes in their own school
+    if (req.user.schoolId) {
+      const classDoc = await Class.findById(classId).select("schoolId");
+      if (classDoc?.schoolId && classDoc.schoolId.toString() !== req.user.schoolId.toString()) {
+        return res.status(403).json({ message: "This class belongs to a different school." });
+      }
+    }
+
+    const students = await User.find({ role: "student", classId }).select("name email profile_img classId departmentId group isCoordinator");
 
     res.status(200).json({ success: true, students });
   } catch (error) {
@@ -58,7 +65,17 @@ export const getStudents = async (req, res) => {
 
 export const getAllstudents = async (req, res) => {
   try {
-    const students = await Student.find().populate("accountId", "name email profile_img").populate("classId", "name department");
+    // Institution admins only see students whose account belongs to their school
+    const filter = { role: "student" };
+    if (req.user.schoolId) {
+      filter.schoolId = req.user.schoolId;
+    }
+
+    const students = await User.find(filter)
+      .select("name email profile_img classId departmentId group isCoordinator schoolId")
+      .populate("classId", "name department")
+      .populate("departmentId", "name code")
+      .sort({ createdAt: -1 });
 
     res.status(200).json({ success: true, students });
   } catch (error) {
@@ -69,7 +86,7 @@ export const getAllstudents = async (req, res) => {
 
 export const adminCreateStudent = async (req, res) => {
   try {
-    const { email, accountId, classId, department } = req.body;
+    const { email, accountId, classId, departmentId } = req.body;
 
     if (req.user.role === "student") {
       return res.status(403).json({ message: "Access denied." });
@@ -90,20 +107,52 @@ export const adminCreateStudent = async (req, res) => {
       return res.status(404).json({ message: "User not found. The person must register an account first." });
     }
 
-    const alreadyExist = await Student.findOne({ accountId: user._id });
-    if (alreadyExist) {
+    // Institution admins can only enroll users and classes from their own school
+    const schoolId = req.user.schoolId || null;
+    if (schoolId) {
+      if (user.schoolId && user.schoolId.toString() !== schoolId.toString()) {
+        return res.status(403).json({ message: "This user belongs to a different school." });
+      }
+
+      const classDoc = await Class.findById(classId);
+      if (!classDoc) {
+        return res.status(404).json({ message: "Class not found" });
+      }
+      if (classDoc.schoolId && classDoc.schoolId.toString() !== schoolId.toString()) {
+        return res.status(403).json({ message: "This class belongs to a different school." });
+      }
+      // Backfill the class's school if it was created before schoolId existed
+      if (!classDoc.schoolId) {
+        classDoc.schoolId = schoolId;
+        await classDoc.save();
+      }
+    }
+
+    if (user.classId || user.role === "student") {
       return res.status(400).json({ message: "This user is already registered as a student." });
     }
 
-    const student = await Student.create({
-      accountId: user._id,
-      classId,
-      department,
-    });
+    // Resolve departmentId: explicit value wins, else match the class's department name within the school
+    let resolvedDepartmentId = departmentId || null;
+    if (!resolvedDepartmentId) {
+      const classDoc = await Class.findById(classId).select("department schoolId");
+      if (classDoc?.department) {
+        const dept = await Department.findOne({ name: classDoc.department, schoolId: classDoc.schoolId || schoolId });
+        resolvedDepartmentId = dept?._id || null;
+      }
+    }
 
-    await User.findByIdAndUpdate(user._id, { role: "student" });
+    const student = await User.findByIdAndUpdate(
+      user._id,
+      {
+        role: "student",
+        classId,
+        departmentId: resolvedDepartmentId,
+        schoolId: schoolId || user.schoolId || null,
+      },
+      { new: true },
+    ).select("-password");
 
-    student.populate("accountId", "name email profile_img");
     res.status(201).json({ message: "Student created successfully.", student });
   } catch (error) {
     console.log(error);
@@ -113,7 +162,11 @@ export const adminCreateStudent = async (req, res) => {
 
 export const studentGetMe = async (req, res) => {
   try {
-    const student = await Student.findOne({ accountId: req.user._id }).populate("accountId", "name email profile_img");
+    const student = await User.findById(req.user._id)
+      .select("name email profile_img role schoolId classId departmentId group isCoordinator")
+      .populate("classId", "name department")
+      .populate("departmentId", "name code")
+      .populate("schoolId", "name code");
 
     res.status(200).json({ success: true, student });
   } catch (error) {

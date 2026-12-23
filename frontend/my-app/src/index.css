@@ -113,7 +113,7 @@
   --muted-active: #cbd5e1;
 
   --card: #fefefe;
-  --card-border: #c1fff7f4;
+  --card-border: #014a4169;
 
   --border: #e2e8f0;
   --border-muted: #d9d9d9;
@@ -318,6 +318,7 @@ button {
   border: 2px solid var(--color-card-border);
   padding: var(--spacing-4);
   box-shadow: var(--shadow-sm);
+  border-radius: 10px;
 }
 
 .input {

@@ -20,7 +20,7 @@ const AdminTeachers = () => {
       const [teachersRes, usersRes, subjectsRes, classesRes] = await Promise.all([
         API.get("/api/teachers"),
         API.get("/api/users"),
-        API.get("/api/subjects"),
+        API.get("/api/subjects/admin"),
         API.get("/api/classes"),
       ]);
       setTeachers(teachersRes.data.teachers || []);
@@ -37,8 +37,8 @@ const AdminTeachers = () => {
     fetchData();
   }, []);
 
-  const teacherAccountIds = new Set(teachers.map((t) => t.accountId?._id || t.accountId));
-  const availableUsers = users.filter((u) => !teacherAccountIds.has(u._id));
+  const teacherIds = new Set(teachers.map((t) => t._id));
+  const availableUsers = users.filter((u) => !teacherIds.has(u._id) && u.role !== "teacher");
 
   const toggleClass = (classId) => {
     setSelectedClasses((prev) => (prev.includes(classId) ? prev.filter((c) => c !== classId) : [...prev, classId]));
@@ -130,12 +130,7 @@ const AdminTeachers = () => {
           <div className="space-y-1">
             {classes.map((c) => (
               <label key={c._id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={selectedClasses.includes(c._id)}
-                  onChange={() => toggleClass(c._id)}
-                  disabled={isLoading}
-                />
+                <input type="checkbox" checked={selectedClasses.includes(c._id)} onChange={() => toggleClass(c._id)} disabled={isLoading} />
                 {c.department} - {c.name}
               </label>
             ))}
@@ -169,8 +164,8 @@ const AdminTeachers = () => {
           {teachers.map((t) => (
             <div key={t._id} className="flex items-center gap-4 p-3 border rounded">
               <div>
-                <span className="font-medium">{t.accountId?.name || "Unknown"}</span>
-                <span className="ml-2 text-sm text-gray-500">{t.accountId?.email}</span>
+                <span className="font-medium">{t.name || "Unknown"}</span>
+                <span className="ml-2 text-sm text-gray-500">{t.email}</span>
               </div>
               <span className="text-sm text-gray-500">Subject: {t.subjectId?.name || "-"}</span>
               <span className="text-sm text-gray-500">Classes: {t.classes?.length || 0}</span>

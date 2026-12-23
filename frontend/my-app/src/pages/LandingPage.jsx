@@ -12,7 +12,7 @@ export default function LandingPage() {
   useEffect(() => {
     const mount = () => {
       user?.role === "student"
-        ? navigate("/student-dashboard")
+        ? navigate("/student-dashboard/home")
         : user?.role === "teacher"
           ? navigate("/teacher-dashboard")
           : user?.role === "admin"

@@ -1,24 +1,22 @@
 import { API } from "@/api/Axios";
 import React, { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { BookOpen, Clock, User, Calendar, CheckCircle2, AlertCircle, ArrowLeft, ChevronRight } from "lucide-react";
-import StudentSidebar from "@/components/layout/StudentSidebar";
+import { Link, useParams } from "react-router-dom";
+import { BookOpen, Clock, User, Calendar, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 
 const SQuizzes = () => {
   const { subjectId } = useParams();
-  const navigate = useNavigate();
   const [quizzes, setQuizzes] = useState([]);
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const classId = student?.classId;
+  const classId = student?.classId?._id;
 
   // FETCH STUDENT
   useEffect(() => {
     const getStudent = async () => {
       try {
-        const res = await API.get(`/api/students/get-me`);
+        const res = await API.get(`/api/students/me`);
         setStudent(res.data.student || {});
       } catch (err) {
         console.error("Error fetching student profile:", err);
@@ -50,10 +48,6 @@ const SQuizzes = () => {
     getQuizzes();
   }, [classId, subjectId]);
 
-  const handleBackToSubjects = () => {
-    navigate(-1);
-  };
-
   // Loading State
 
   // Error Banner State
@@ -69,7 +63,6 @@ const SQuizzes = () => {
   // Step 2: Quizzes List View for Selected Subject
   return (
     <>
-      <StudentSidebar />
       {isLoading && !error && (
         <div className="flex flex-col items-center justify-center p-12 text-center opacity-80 min-h-[50vh]">
           <div className="w-8 h-8 mb-4 border-b-2 rounded-full animate-spin border-primary"></div>
@@ -79,21 +72,20 @@ const SQuizzes = () => {
 
       <div className="py-3 mx-auto md:p-6">
         {/* Navigation & Header */}
-        <div className="flex items-center justify-between mb-6 ml-2">
-          <div className="flex items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-primary" />
-                <h2 className="text-lg font-bold tracking-tight">Maths Quizzes</h2>
-              </div>
-            </div>
+        <div className="flex items-center gap-3 mb-6 ml-2">
+          <Link to="/student-dashboard/quizzes" className="p-2 transition-colors rounded-lg hover:bg-gray-100" aria-label="Back to subjects">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-bold tracking-tight">Quizzes</h2>
           </div>
         </div>
 
         {/* Empty State Banner */}
         {quizzes.length === 0 ? (
           <div className="border-dashed opacity-75">
-            <p className="m-0 text-base font-medium">🎉 All caught up! No pending quizzes assigned for Maths.</p>
+            <p className="m-0 text-base font-medium">All caught up! No pending quizzes for this subject.</p>
           </div>
         ) : (
           /* Quiz Grid Area */

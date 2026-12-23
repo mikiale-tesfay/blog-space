@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Home, BookOpen, Users, MessageCircle, Bell, Menu, X, User, BarChart3, Bookmark, Settings, LogOut, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const NAV_ITEMS = [
   { path: "/student-dashboard/home", label: "Home", icon: Home, match: (p) => p === "/student-dashboard/home" || p === "/student-dashboard/" },
-  { path: "/student-dashboard", label: "Learn", icon: BookOpen, match: (p) => p.startsWith("/student-dashboard") },
   { path: "/campus/community", label: "Community", icon: Users, match: (p) => p.startsWith("/campus/community") },
   { path: "/student-dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/student-dashboard/messages") },
 ];
@@ -73,8 +72,10 @@ const NotificationBell = ({ unreadCount = 0 }) => {
   );
 };
 
-const AvatarMenu = ({ user = { name: "Student", avatarUrl: "" } }) => {
+const AvatarMenu = () => {
+  const navigate = useNavigate();
   const logoutUser = useAuthStore((s) => s.logout);
+  const user = useAuthStore((s) => s.user);
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -127,10 +128,12 @@ const AvatarMenu = ({ user = { name: "Student", avatarUrl: "" } }) => {
             </Link>
           ))}
           <div className="my-1 border-t border-gray-100" />
+          <h2 className="text-xs px-4 text-gray-500">{user?.name}</h2>
           <button
             onClick={() => {
               logoutUser();
               setOpen(false);
+              navigate("/");
               // TODO: call logout
             }}
             className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
@@ -145,7 +148,7 @@ const AvatarMenu = ({ user = { name: "Student", avatarUrl: "" } }) => {
 };
 
 /* Main navbar  */
-const StudentSidebar = ({ user = { name: "Student", email: "student@school.edu", avatarUrl: "" }, unreadNotifications = 0 }) => {
+const StudentSidebar = ({ unreadNotifications = 0 }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -186,7 +189,7 @@ const StudentSidebar = ({ user = { name: "Student", email: "student@school.edu",
         {/* Right: notifications + avatar */}
         <div className="flex items-center gap-1">
           <NotificationBell unreadCount={unreadNotifications} />
-          <AvatarMenu user={user} />
+          <AvatarMenu />
         </div>
       </div>
 

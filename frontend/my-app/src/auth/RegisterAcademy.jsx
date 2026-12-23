@@ -30,18 +30,12 @@ const RegisterAcademy = ({ role }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Load schools, classes, subjects once
+  // Load approved schools once
   useEffect(() => {
     const init = async () => {
       try {
-        const [schoolsRes, classesRes, subjectsRes] = await Promise.all([
-          API.get("/api/schools"),
-          API.get("/api/classes"),
-          API.get("/api/subjects"),
-        ]);
+        const schoolsRes = await API.get("/api/schools");
         setSchools(schoolsRes.data.schools || []);
-        setClasses(classesRes.data.classes || []);
-        setSubjects(subjectsRes.data.subjects || []);
       } catch (err) {
         console.log(err);
         setError("Failed to load registration options");
@@ -50,21 +44,29 @@ const RegisterAcademy = ({ role }) => {
     init();
   }, []);
 
-  // Load departments when school changes
+  // Load departments, classes and subjects when school changes
   useEffect(() => {
-    const getDepartments = async () => {
+    const getAcademicOptions = async () => {
       if (!schoolId) {
         setDepartments([]);
+        setClasses([]);
+        setSubjects([]);
         return;
       }
       try {
-        const res = await API.get(`/api/departments?schoolId=${schoolId}`);
-        setDepartments(res.data.departments || []);
+        const [departmentsRes, classesRes, subjectsRes] = await Promise.all([
+          API.get(`/api/departments?schoolId=${schoolId}`),
+          API.get(`/api/classes?schoolId=${schoolId}`),
+          API.get(`/api/subjects/admin?schoolId=${schoolId}`),
+        ]);
+        setDepartments(departmentsRes.data.departments || []);
+        setClasses(classesRes.data.classes || []);
+        setSubjects(subjectsRes.data.subjects || []);
       } catch (err) {
         console.log(err);
       }
     };
-    getDepartments();
+    getAcademicOptions();
     setDepartmentId("");
     setClassId("");
     setSubjectId("");
@@ -231,7 +233,14 @@ const RegisterAcademy = ({ role }) => {
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-3 text-slate-400" size={18} />
-            <input type="password" className={inputClass} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              type="password"
+              className={inputClass}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-3 text-slate-400" size={18} />

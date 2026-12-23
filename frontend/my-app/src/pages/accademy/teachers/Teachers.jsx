@@ -21,7 +21,7 @@ const Teachers = () => {
   // fetch Subjects
   useEffect(() => {
     const getSubjects = async () => {
-      const res = await API.get("api/subjects");
+      const res = await API.get("/api/subjects/admin");
       setSubjects(res.data.subjects);
     };
     getSubjects();

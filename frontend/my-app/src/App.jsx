@@ -33,7 +33,9 @@ import SQuizzes from "./pages/studentDashboard/SQuizzes";
 import StudentDashboard from "./components/layout/StudentDashboard";
 import SQuizDetails from "./pages/studentDashboard/SQuizDetails";
 import StudentHomePage from "./pages/studentDashboard/HomePage";
-import SAssignments from "./pages/studentDashboard/SAssignments";
+import Courses from "./pages/studentDashboard/Courses";
+import SubjectPicker from "./pages/studentDashboard/SubjectPicker";
+import SSubjectAssessments from "./pages/studentDashboard/SSubjectAssessments";
 import HomeLayout from "./components/layout/HomeLayout";
 import SAssessmentDetails from "./pages/studentDashboard/SAssessmentDetails";
 import Resources1 from "./pages/TeacherDashboard/ResourceForm";
@@ -52,10 +54,13 @@ import Communities from "./pages/Communities";
 import LandingPage from "./pages/LandingPage";
 import AdminDashboard from "./components/layout/AdminDashboard";
 import Departments from "./pages/admin/Departments";
-import Students from "./pages/admin/Students";
+import DepartmentDetail from "./pages/admin/DepartmentDetail";
+import DepartmentClasses from "./pages/admin/DepartmentClasses";
+import DepartmentSubjects from "./pages/admin/DepartmentSubjects";
+import ClassDetail from "./pages/admin/ClassDetail";
 import AdminTeachers from "./pages/admin/AdminTeachers";
 import School from "./pages/admin/School";
-import MyClass from "./pages/TeacherDashboard/MyClass";
+import StudentProfile from "./pages/studentDashboard/StudentProfile";
 
 const App = () => {
   return (
@@ -81,11 +86,12 @@ const App = () => {
 
               {/* Admin Dashboard */}
               <Route path="/admin" element={<AdminDashboard />}>
-                <Route index element={<Navigate to="subjects" replace />} />
-                <Route path="students" element={<Students />} />
+                <Route index element={<Navigate to="departments" replace />} />
                 <Route path="departments" element={<Departments />} />
-                <Route path="classes" element={<Classes />} />
-                <Route path="subjects" element={<Subjects />} />
+                <Route path="departments/:departmentId" element={<DepartmentDetail />} />
+                <Route path="departments/:departmentId/classes" element={<DepartmentClasses />} />
+                <Route path="departments/:departmentId/subjects" element={<DepartmentSubjects />} />
+                <Route path="classes/:classId" element={<ClassDetail />} />
                 <Route path="teachers" element={<AdminTeachers />} />
                 <Route path="school" element={<School />} />
               </Route>
@@ -99,20 +105,23 @@ const App = () => {
                 <Route path="groups" element={<GroupsPage />} />
                 <Route path="settings" element={<TSettings />} />
                 <Route path="messages" element={<Messages />} />
-                <Route path="class" element={<MyClass />} />
               </Route>
 
               {/* STUDENT DASHBOARD */}
               <Route path="/student-dashboard" element={<StudentDashboard />}>
-                <Route path="" element={<StudentHomePage />} />
-                <Route path="quizzes" element={<SQuizzes />} />
+                <Route path="home" element={<StudentHomePage />} />
+                <Route path="courses" element={<Courses />} />
+                <Route path="quizzes" element={<SubjectPicker section="quizzes" title="Quizzes" />} />
+                <Route path="quizzes/subject/:subjectId" element={<SQuizzes />} />
                 <Route path="quizzes/:id" element={<SQuizDetails />} />
-                <Route path="assessments" element={<SAssignments />} />
+                <Route path="assessments" element={<SubjectPicker section="assessments" title="Assessments" />} />
+                <Route path="assessments/subject/:subjectId" element={<SSubjectAssessments />} />
                 <Route path="assessments/:id" element={<SAssessmentDetails />} />
                 <Route path="messages" element={<SMessages />} />
                 <Route path="notifications" element={<SNotifications />} />
                 <Route path="settings" element={<SSettings />} />
                 <Route path="chat" element={<SChat />} />
+                <Route path="profile" element={<StudentProfile />} />
               </Route>
 
               {/* Auth */}
@@ -141,7 +150,7 @@ const App = () => {
               <Route path="/resources/:subjectId" element={<Resources />} />
               <Route path="/subjects/:subjectId/chapters" element={<Chapters />} />
               <Route path="/subjects/:subjectId/quizzes" element={<SQuizzes />} />
-              <Route path="/subjects/:subjectId/assessments" element={<SAssignments />} />
+              <Route path="/subjects/:subjectId/assessments" element={<SSubjectAssessments />} />
 
               {/* Practice */}
               <Route path="/resources" element={<Resources1 />} />

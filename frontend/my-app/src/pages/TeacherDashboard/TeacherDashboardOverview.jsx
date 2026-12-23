@@ -1,11 +1,12 @@
 import { API } from "@/api/Axios";
-import { Loader2, Plus, PlusCircle, UserPlus } from "lucide-react";
+import { useSelectStore } from "@/store/store";
+import { Loader2, Users } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import ClassRequired from "./ClassRequired";
 
 const TeacherDashboardOverview = () => {
-  const [searchParams] = useSearchParams();
-  const classId = searchParams.get("class");
+  const classId = useSelectStore((s) => s.selectedClass);
 
   const [classRoom, setClassRoom] = useState({});
   const [students, setStudents] = useState([]);
@@ -14,36 +15,39 @@ const TeacherDashboardOverview = () => {
 
   // fetch ClassRoom
   useEffect(() => {
+    if (!classId) return;
     setLoadingClass(true);
-    try {
-      const getClass = async () => {
-        const res = await API.get(`api/classes/${classId}`);
+    const getClass = async () => {
+      try {
+        const res = await API.get(`/api/classes/${classId}`);
         setClassRoom(res.data.classRoom);
-      };
-      getClass();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoadingClass(false);
-    }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoadingClass(false);
+      }
+    };
+    getClass();
   }, [classId]);
 
   // fetch Students
   useEffect(() => {
+    if (!classId) return;
     setFetchingStudents(true);
-    try {
-      const fetchStudents = async () => {
-        const res = await API.get(`api/students?classId=${classId}`);
+    const fetchStudents = async () => {
+      try {
+        const res = await API.get(`/api/students?classId=${classId}`);
         setStudents(res.data.students || []);
-        console.log(res.data);
-      };
-      fetchStudents();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setFetchingStudents(false);
-    }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setFetchingStudents(false);
+      }
+    };
+    fetchStudents();
   }, [classId]);
+
+  if (!classId) return <ClassRequired />;
 
   if (loadingClass)
     return (
@@ -55,25 +59,33 @@ const TeacherDashboardOverview = () => {
 
   return (
     <div className="relative min-h-screen mx-auto space-y-6 p-3">
-      <div className="p-3 mb-2 bg-[#0a0a3f] border text-white rounded border-border dark:bg-background">
-        <h2 className="text-xl font-bold">{classRoom.name}</h2>
-        <h2>{classRoom.department}</h2>
-        <p>{classRoom._id}</p>
+      <div className="flex items-start justify-between p-3 mb-2 bg-[#0a0a3f] border text-white rounded border-border dark:bg-background">
+        <div>
+          <h2 className="text-xl font-bold">{classRoom?.name}</h2>
+          <h2>{classRoom?.department || classRoom?.departmentId?.name}</h2>
+        </div>
+        <Link to="/teacher/select" className="px-3 py-1.5 text-sm border border-white/30 rounded hover:bg-white/10">
+          Switch class
+        </Link>
       </div>
 
       <section className="space-y-2 mt-5">
-        {!fetchingStudents &&
-          students?.map((student) => (
+        <h3 className="flex items-center gap-2 font-semibold">
+          <Users size={18} /> Students ({students.length})
+        </h3>
+        {fetchingStudents ? (
+          <p className="text-gray-400">Loading students...</p>
+        ) : students.length === 0 ? (
+          <p className="text-gray-400">No students enrolled in this class yet.</p>
+        ) : (
+          students.map((student) => (
             <div key={student._id} className="border p-3 rounded border-border">
-              <h2 className="font-semibold">{student.accountId.name}</h2>
-              <p className="text-gray-400 dark:text-gray-500">{student.accountId.email}</p>
+              <h2 className="font-semibold">{student.name}</h2>
+              <p className="text-gray-400 dark:text-gray-500">{student.email}</p>
             </div>
-          ))}
+          ))
+        )}
       </section>
-
-      <button className="absolute bottom-3 flex items-center gap-2 right-3 p-2 px-4 border border-border rounded bg-black text-white">
-        <UserPlus size={18} /> Add Student
-      </button>
     </div>
   );
 };

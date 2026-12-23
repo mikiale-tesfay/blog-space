@@ -31,7 +31,7 @@ export const createSchool = async (req, res) => {
 // GET /api/schools — public list, approved schools only (used by registration)
 export const getAllSchools = async (req, res) => {
   try {
-    const schools = await School.find({ status: "approved" }).sort({ createdAt: -1 });
+    const schools = await School.find().sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,

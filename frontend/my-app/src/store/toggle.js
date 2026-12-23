@@ -1,22 +1,21 @@
 import { create } from "zustand";
 
+const isMobile = () => window.innerWidth < 600;
+
 export const useToggleStore = create((set) => ({
-  leftSidebarOpened: window.innerWidth < 600 ? false : true,
+  leftSidebarOpened: !isMobile(),
   openLeftSidebar: () => set({ leftSidebarOpened: true }),
   closeLeftSidebar: () => set({ leftSidebarOpened: false }),
 
-  collapsed: window.innerWidth < 600 ? true : false,
-  setCollapsed: true,
+  adminSidebarOpened: !isMobile(),
+  openAdminSidebar: () => set({ adminSidebarOpened: true }),
+  closeAdminSidebar: () => set({ adminSidebarOpened: false }),
 
-  sidebarOpen: window.innerWidth < 600 ? false : true,
-  openSidebar: () => set({ sidebarOpen: true }),
-  closeSidebar: () => set({ sidebarOpen: false }),
-
-  teacherSidebarOpened: window.innerWidth < 600 ? false : true,
+  teacherSidebarOpened: !isMobile(),
   openTeacherSidebar: () => set({ teacherSidebarOpened: true }),
   closeTeacherSidebar: () => set({ teacherSidebarOpened: false }),
 
-  studentSidebarOpened: window.innerWidth < 600 ? false : true,
+  studentSidebarOpened: !isMobile(),
   openStudentSidebar: () => set({ studentSidebarOpened: true }),
   closeStudentSidebar: () => set({ studentSidebarOpened: false }),
 }));

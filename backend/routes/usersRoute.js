@@ -12,7 +12,7 @@ import {
 const userRouter = express.Router();
 
 userRouter.get("/me", protect, getMe);
-userRouter.get("/", getUsers);
+userRouter.get("/", protect, getUsers);
 userRouter.get("/:id", getUser);
 userRouter.post("/register", registerUser);
 userRouter.post("/register-role", registerWithRole);

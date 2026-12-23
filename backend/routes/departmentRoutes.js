@@ -1,10 +1,11 @@
 import express from "express";
-import { protect } from "../middleware/authMiddleware.js";
-import { createDepartment, getAllDepartments } from "../controllers/departmentController.js";
+import { optionalProtect, protect } from "../middleware/authMiddleware.js";
+import { createDepartment, getAllDepartments, getDepartmentById } from "../controllers/departmentController.js";
 
 const departmentRoutes = express.Router();
 
 departmentRoutes.post("/", protect, createDepartment);
-departmentRoutes.get("/", getAllDepartments);
+departmentRoutes.get("/", optionalProtect, getAllDepartments);
+departmentRoutes.get("/:id", optionalProtect, getDepartmentById);
 
 export default departmentRoutes;

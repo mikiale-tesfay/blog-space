@@ -10,7 +10,10 @@ import { useToggleStore } from "@/store/toggle";
 // import { logOut, user } from "@/features/store";
 
 export const Navbar = () => {
+  const leftSidebarOpened = useToggleStore((s) => s.leftSidebarOpened);
   const openLeftSidebar = useToggleStore((s) => s.openLeftSidebar);
+  const closeLeftSidebar = useToggleStore((s) => s.closeLeftSidebar);
+  const toggleLeftSidebar = () => (leftSidebarOpened ? closeLeftSidebar() : openLeftSidebar());
 
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -27,7 +30,7 @@ export const Navbar = () => {
           {/* Desktop Header */}
           <div className="flex items-center justify-between px-4 pl-3 gap-4">
             <div className="flex items-center">
-              <div onClick={openLeftSidebar} className="flex md:hidden items-center gap-1.5 p-2 hover:bg-muted active:bg-muted cursor-pointer">
+              <div onClick={toggleLeftSidebar} className="flex md:hidden items-center gap-1.5 p-2 hover:bg-muted active:bg-muted cursor-pointer">
                 <Menu size={18} />
               </div>
 
