@@ -4,6 +4,7 @@ import { ClipboardList, Plus, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import ClassRequired from "./ClassRequired";
 import { useTeacherClass } from "./useTeacherClass";
+import DotLoader from "@/components/Loaders/DotLoader";
 
 const Assessments = () => {
   const { classId, subjectId } = useTeacherClass();
@@ -11,23 +12,24 @@ const Assessments = () => {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!classId || !subjectId) return;
-    let cancelled = false;
+
     const load = async () => {
+      setLoading(true);
       try {
         const res = await API.get(`/api/classes/${classId}/assessments/${subjectId}`);
-        if (!cancelled) setAssessments(res.data.assessments || []);
+        setAssessments(res.data.assessments || []);
       } catch (error) {
         console.log(error);
-        if (!cancelled) setError(error.response?.data?.message || "Failed to load assessments");
+        setError(error.response?.data?.message || "Failed to load assessments");
+      } finally {
+        setLoading(false);
       }
     };
     load();
-    return () => {
-      cancelled = true;
-    };
   }, [classId, subjectId, reloadKey]);
 
   const refresh = () => setReloadKey((k) => k + 1);
@@ -43,12 +45,29 @@ const Assessments = () => {
     }
   };
 
-  if (!classId || !subjectId) {
+  if (!loading && !classId) {
     return <ClassRequired />;
   }
 
   if (showForm) {
-    return <AssessmentForm classId={classId} subjectId={subjectId} onDone={() => { setShowForm(false); refresh(); }} />;
+    return (
+      <AssessmentForm
+        classId={classId}
+        subjectId={subjectId}
+        onDone={() => {
+          setShowForm(false);
+          refresh();
+        }}
+      />
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <DotLoader />
+      </div>
+    );
   }
 
   return (
@@ -87,7 +106,11 @@ const Assessments = () => {
                   {ass.dueDate ? ` • Due ${new Date(ass.dueDate).toLocaleDateString()}` : ""}
                 </p>
               </div>
-              <button onClick={() => handleDelete(ass._id)} className="p-2 text-error hover:bg-error/10 rounded transition-colors" title="Delete assessment">
+              <button
+                onClick={() => handleDelete(ass._id)}
+                className="p-2 text-error hover:bg-error/10 rounded transition-colors"
+                title="Delete assessment"
+              >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>

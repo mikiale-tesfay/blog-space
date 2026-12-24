@@ -3,6 +3,7 @@ import { BookOpen, Check, Plus, Trash2, UserPlus, Users, X } from "lucide-react"
 import React, { useEffect, useState } from "react";
 import ClassRequired from "./ClassRequired";
 import { useTeacherClass } from "./useTeacherClass";
+import DotLoader from "@/components/Loaders/DotLoader";
 
 const Groups = () => {
   const { classId, subjectId } = useTeacherClass();
@@ -17,30 +18,31 @@ const Groups = () => {
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [activeGroupId, setActiveGroupId] = useState(null);
   const [editGroupMode, setEditGroupMode] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!classId || !subjectId) return;
-    let cancelled = false;
+
     const load = async () => {
+      setLoading(true);
       try {
         const [groupsRes, studentsRes] = await Promise.all([
           API.get(`/api/classes/${classId}/groups/${subjectId}`),
           API.get(`/api/students?classId=${classId}`),
         ]);
-        if (cancelled) return;
+
         setGroups(groupsRes.data.groups || []);
         setStudents(studentsRes.data.students || []);
       } catch (error) {
         console.log(error);
-        if (!cancelled) setError(error.response?.data?.message || "Failed to load groups");
+        setError(error.response?.data?.message || "Failed to load groups");
+      } finally {
+        setLoading(false);
       }
     };
     load();
-    return () => {
-      cancelled = true;
-    };
   }, [classId, subjectId, reloadKey]);
 
   const refreshAll = () => setReloadKey((k) => k + 1);
@@ -113,7 +115,7 @@ const Groups = () => {
     }
   };
 
-  if (!classId || !subjectId) {
+  if (!loading && !classId) {
     return <ClassRequired />;
   }
 
@@ -205,6 +207,14 @@ const Groups = () => {
     );
   }
 
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <DotLoader />
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
@@ -273,7 +283,11 @@ const Groups = () => {
                     </>
                   )}
                   {!editGroupMode && (
-                    <button onClick={() => setEditGroupMode(true)} className="p-1.5 text-foreground/40 hover:text-foreground rounded transition-colors" title="Edit group">
+                    <button
+                      onClick={() => setEditGroupMode(true)}
+                      className="p-1.5 text-foreground/40 hover:text-foreground rounded transition-colors"
+                      title="Edit group"
+                    >
                       Edit
                     </button>
                   )}
@@ -286,7 +300,11 @@ const Groups = () => {
                   <div key={stu._id} className="flex items-center justify-between bg-muted p-2 rounded">
                     <span className="text-sm text-foreground/80">{stu.name}</span>
                     {editGroupMode && (
-                      <button onClick={() => removeStudent(stu._id, group._id)} className="p-1 text-error hover:bg-error/10 rounded transition-colors" title="Remove student">
+                      <button
+                        onClick={() => removeStudent(stu._id, group._id)}
+                        className="p-1 text-error hover:bg-error/10 rounded transition-colors"
+                        title="Remove student"
+                      >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     )}

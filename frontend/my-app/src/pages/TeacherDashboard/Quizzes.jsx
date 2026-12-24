@@ -4,11 +4,13 @@ import { BookOpen, Plus, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import ClassRequired from "./ClassRequired";
 import { useTeacherClass } from "./useTeacherClass";
+import DotLoader from "@/components/Loaders/DotLoader";
 
 const Quizzes = () => {
   const { classId, subjectId } = useTeacherClass();
   const [quizzes, setQuizzes] = useState([]);
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [reloadKey, setReloadKey] = useState(0);
@@ -17,12 +19,15 @@ const Quizzes = () => {
     if (!classId || !subjectId) return;
     let cancelled = false;
     const load = async () => {
+      setLoading(true);
       try {
         const res = await API.get(`/api/classes/${classId}/quizzes/${subjectId}`);
         if (!cancelled) setQuizzes(res.data.quizzes || []);
       } catch (error) {
         console.log(error);
         if (!cancelled) setError(error.response?.data?.message || "Failed to load quizzes");
+      } finally {
+        setLoading(false);
       }
     };
     load();
@@ -44,12 +49,29 @@ const Quizzes = () => {
     }
   };
 
-  if (!classId || !subjectId) {
+  if (!loading && !classId) {
     return <ClassRequired />;
   }
 
   if (showForm) {
-    return <QuizForm classId={classId} subjectId={subjectId} onDone={() => { setShowForm(false); refresh(); }} />;
+    return (
+      <QuizForm
+        classId={classId}
+        subjectId={subjectId}
+        onDone={() => {
+          setShowForm(false);
+          refresh();
+        }}
+      />
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <DotLoader />
+      </div>
+    );
   }
 
   return (
@@ -67,7 +89,7 @@ const Quizzes = () => {
         </div>
       )}
 
-      {quizzes.length === 0 ? (
+      {!loading && quizzes.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-500">
           <BookOpen size={40} className="mb-3" />
           <p className="text-lg font-semibold italic">No quizzes yet</p>
@@ -88,7 +110,11 @@ const Quizzes = () => {
                   {quiz.questions?.length || 0} questions • {quiz.scheduleDate ? new Date(quiz.scheduleDate).toLocaleDateString() : ""}
                 </p>
               </div>
-              <button onClick={() => handleDelete(quiz._id)} className="p-2 text-error hover:bg-error/10 rounded transition-colors" title="Delete quiz">
+              <button
+                onClick={() => handleDelete(quiz._id)}
+                className="p-2 text-error hover:bg-error/10 rounded transition-colors"
+                title="Delete quiz"
+              >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>

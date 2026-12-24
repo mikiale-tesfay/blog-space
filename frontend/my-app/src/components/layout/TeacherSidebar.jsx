@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, FileText, FolderOpen, MessageSquare, Settings, Users } from "lucide-react";
 import { useToggleStore } from "@/store/toggle";
 import { useSelectStore } from "@/store/store";
@@ -31,6 +31,7 @@ const NavLink = ({ to, icon: Icon, label, isActive, closeSidebar }) => (
 
 // Main Component
 const TeacherSidebar = () => {
+  const navigate = useNavigate();
   const logout = useAuthStore((s) => s.logout);
   const sidebarOpen = useToggleStore((s) => s.teacherSidebarOpened);
   const closeSidebar = useToggleStore((s) => s.closeTeacherSidebar);
@@ -80,7 +81,13 @@ const TeacherSidebar = () => {
 
           {/* Footer */}
           <div className="px-4 py-3 text-xs text-gray-400 border-t border-gray-100">
-            <button onClick={logout} className="px-4 w-full py-2 rounded-xl border cursor-pointer">
+            <button
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+              className="px-4 w-full py-2 rounded-xl border cursor-pointer"
+            >
               Logout
             </button>
           </div>
