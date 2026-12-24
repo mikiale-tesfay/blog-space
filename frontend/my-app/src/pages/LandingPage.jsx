@@ -97,9 +97,9 @@ export default function LandingPage() {
 
         <div className="grid md:grid-cols-2 gap-10">
           {/* Card 1: Learning Materials */}
-          <div className="relative group rounded-3xl p-8 sm:p-10 bg-gradient-to-br from-orange-50 via-white to-amber-50 border border-orange-100 hover:shadow-xl transition-all">
-            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-orange-500 to-red-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/25 mb-8 group-hover:scale-105 transition-transform">
-              <BookOpen className="w-14 h-14" />
+          <div className="relative group rounded p-8 sm:p-10 bg-linear-to-br from-orange-50 via-white to-amber-50 border border-orange-100 transition-all">
+            <div className="w-18 h-18 rounded bg-linear-to-br bg-orange-800 text-white flex items-center justify-center shadow-orange-500/25 mb-8 transition-transform">
+              <BookOpen className="w-10 h-10" />
             </div>
             <h3 className="text-3xl font-bold text-slate-900 mb-3">The Digital Library</h3>
             <p className="text-slate-600 text-lg mb-6">
@@ -122,9 +122,9 @@ export default function LandingPage() {
           </div>
 
           {/* Card 2: Community & Communication */}
-          <div className="relative group rounded-3xl p-8 sm:p-10 bg-gradient-to-br from-indigo-50 via-white to-pink-50 border border-indigo-100 hover:shadow-xl transition-all">
-            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-indigo-600 to-pink-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-8 group-hover:scale-105 transition-transform">
-              <Users className="w-14 h-14" />
+          <div className="relative group rounded p-8 sm:p-10 bg-linear-to-br from-indigo-50 via-white to-pink-50 border border-indigo-100 transition-all">
+            <div className="w-18 h-18 rounded bg-linear-to-br from-indigo-600 to-pink-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-8 transition-transform">
+              <Users className="w-10 h-10" />
             </div>
             <h3 className="text-3xl font-bold text-slate-900 mb-3">The Student Commons</h3>
             <p className="text-slate-600 text-lg mb-6">
@@ -150,7 +150,7 @@ export default function LandingPage() {
 
       {/* ================= MULTI-CAMPUS ARCHITECTURE ================= */}
       <section className="py-24 px-6 lg:px-16 bg-slate-950 text-white relative overflow-hidden">
-        {/* Gradient glow */}
+        {/* linear glow */}
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-orange-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
 
@@ -163,7 +163,7 @@ export default function LandingPage() {
               </div>
               <h2 className="text-4xl sm:text-5xl font-bold leading-tight">
                 One Platform.{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400">Every Campus Its Own Space.</span>
+                <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-pink-400">Every Campus Its Own Space.</span>
               </h2>
               <p className="text-slate-300 text-lg mt-6 leading-relaxed">
                 Whether you manage a single university or a network of colleges, each institution gets an isolated, branded environment. Students only
@@ -171,12 +171,12 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-8 grid sm:grid-cols-2 gap-6">
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
+                <div className="p-5 rounded bg-white/5 border border-white/10">
                   <GraduationCap className="w-12 h-12 text-orange-400 mb-3" />
                   <h4 className="font-bold text-lg">Dedicated Sub-Hubs</h4>
                   <p className="text-sm text-slate-400 mt-1">Custom URL, branding, and member roster per school.</p>
                 </div>
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
+                <div className="p-5 rounded bg-white/5 border border-white/10">
                   <Zap className="w-12 h-12 text-pink-400 mb-3" />
                   <h4 className="font-bold text-lg">Instant Engagement</h4>
                   <p className="text-sm text-slate-400 mt-1">Students switch from reading a PDF to asking a question in one click.</p>
@@ -185,7 +185,7 @@ export default function LandingPage() {
             </div>
 
             {/* Visual Diagram of Multi-Campus */}
-            <div className="space-y-4">
+            <div className="space-y-4 border p-3 border-slate-800 rounded-xl rounded-tl-4xl">
               {[
                 {
                   name: "State Engineering College",
@@ -208,14 +208,9 @@ export default function LandingPage() {
               ].map((campus, idx) => (
                 <div
                   key={idx}
-                  className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between hover:border-slate-700 transition-colors"
+                  className="p-6 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between hover:border-slate-700 transition-colors opacity-5"
                 >
                   <div className="flex items-center gap-4">
-                    <div
-                      className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${campus.color} flex items-center justify-center font-black text-xl shadow-lg`}
-                    >
-                      {campus.name[0]}
-                    </div>
                     <div>
                       <h4 className="font-bold text-lg text-white">{campus.name}</h4>
                       <p className="text-sm text-slate-400">{campus.members}</p>
@@ -241,19 +236,19 @@ export default function LandingPage() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-8">
-          <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200/80 hover:bg-white hover:shadow-lg transition-all">
+          <div className="p-8 rounded bg-slate-50 border border-slate-200/80 hover:bg-white transition-all">
             <FileText className="w-16 h-16 text-orange-600 mb-6 stroke-[1.5]" />
             <h3 className="text-2xl font-bold mb-2">1. Share Materials</h3>
             <p className="text-slate-600">Lecturers and students upload notes, slides, and reading lists into structured folders.</p>
           </div>
 
-          <div className="p-8 rounded-3xl bg-linear-to-b from-orange-50 to-white border border-orange-200/80 hover:shadow-lg transition-all">
+          <div className="p-8 rounded bg-linear-to-b from-orange-50 to-white border border-orange-200/80 transition-all">
             <MessageSquare className="w-16 h-16 text-rose-600 mb-6 stroke-[1.5]" />
             <h3 className="text-2xl font-bold mb-2">2. Spark Discussion</h3>
             <p className="text-slate-600">Comment directly on materials or post general questions to the campus-wide community feed.</p>
           </div>
 
-          <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200/80 hover:bg-white hover:shadow-lg transition-all">
+          <div className="p-8 rounded bg-slate-50 border border-slate-200/80 hover:bg-white transition-all">
             <Users className="w-16 h-16 text-indigo-600 mb-6 stroke-[1.5]" />
             <h3 className="text-2xl font-bold mb-2">3. Build Your Circle</h3>
             <p className="text-slate-600">Follow peers and study groups so you never miss updates, shared notes, or upcoming study sessions.</p>
@@ -283,7 +278,7 @@ export default function LandingPage() {
                 />
                 <button
                   aria-label="Submit"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-r from-orange-600 to-red-500 text-white flex items-center justify-center hover:scale-105 transition-transform shadow-md"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-linear-to-r from-orange-600 to-red-500 text-white flex items-center justify-center hover:scale-105 transition-transform shadow-md"
                 >
                   <Send className="w-5 h-5" />
                 </button>
@@ -293,9 +288,6 @@ export default function LandingPage() {
             {/* Brand & Support Info (Right side like screenshot, adapted content) */}
             <div className="lg:col-span-6 lg:pl-12 space-y-8">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-600 to-red-500 flex items-center justify-center text-white font-black text-2xl shadow-md">
-                  C
-                </div>
                 <div>
                   <h3 className="text-2xl font-bold text-slate-900 tracking-tight">CampusHub</h3>
                   <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">Learning & Community System</p>
@@ -314,15 +306,15 @@ export default function LandingPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <div className="px-5 py-3 rounded-xl bg-slate-900 text-white flex items-center gap-3 shadow-sm">
+                <div className="px-5 py-3 rounded bg-slate-900 text-white flex items-center gap-3 shadow-sm">
                   <BookOpen className="w-6 h-6 text-orange-400" />
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-slate-400">Student Portal</p>
                     <p className="text-sm font-bold">Open Web App</p>
                   </div>
                 </div>
-                <div className="px-5 py-3 rounded-xl bg-slate-900 text-white flex items-center gap-3 shadow-sm">
-                  <MessageSquare className="w-6 h-6 text-pink-400" />
+                <div className="px-5 py-3 rounded bg-slate-900 text-white flex items-center gap-3 shadow-sm">
+                  <MessageSquare className="w-6 h-6 text-pink-600" />
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-slate-400">Community Feed</p>
                     <p className="text-sm font-bold">Live Activity</p>

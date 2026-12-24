@@ -57,11 +57,11 @@ const RegisterInstitution = () => {
     }
   };
 
-  const inputClass = "w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-900 outline-none bg-white";
+  const inputClass = "w-full pl-10 pr-4 py-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-900 outline-none bg-white";
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <form onSubmit={onSubmit} className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+      <form onSubmit={onSubmit} className="w-full max-w-lg">
         <Link to="/auth/register" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800 mb-4">
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
@@ -90,7 +90,13 @@ const RegisterInstitution = () => {
             </div>
             <div className="relative">
               <MapPin className="absolute left-3 top-3 text-slate-400" size={18} />
-              <input type="text" className={inputClass} placeholder="Address (optional)" value={address} onChange={(e) => setAddress(e.target.value)} />
+              <input
+                type="text"
+                className={inputClass}
+                placeholder="Address (optional)"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
             </div>
           </div>
         </div>
@@ -108,7 +114,14 @@ const RegisterInstitution = () => {
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-3 text-slate-400" size={18} />
-            <input type="password" className={inputClass} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              type="password"
+              className={inputClass}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-3 text-slate-400" size={18} />
@@ -125,12 +138,14 @@ const RegisterInstitution = () => {
 
         <button
           disabled={loading || !canSubmit()}
-          className="w-full mt-6 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-bold py-2 rounded-lg flex justify-center items-center gap-2 transition"
+          className="w-full mt-6 bg-black hover:black/80 disabled:opacity-50 text-white font-bold py-2 rounded flex justify-center items-center gap-2 transition"
         >
           {loading ? <Loader2 className="animate-spin" size={20} /> : "Register Institution"}
         </button>
 
-        <p className="mt-4 text-xs text-slate-400 text-center">New institutions are reviewed and activated by the platform team before students can join.</p>
+        <p className="mt-4 text-xs text-slate-400 text-center">
+          New institutions are reviewed and activated by the platform team before students can join.
+        </p>
 
         <div className="mt-4 text-center">
           <Link to="/auth/login" className="text-blue-500 hover:underline text-sm">

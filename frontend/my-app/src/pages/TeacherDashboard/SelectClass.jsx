@@ -9,7 +9,7 @@ const SelectClass = ({ classes: classesProp, onclose }) => {
   const [classes, setClasses] = useState(classesProp || []);
   const [loading, setLoading] = useState(!classesProp);
 
-  // Fetch teacher classes when not provided (e.g. /teacher/select route)
+  // Fetch teacher classes
   useEffect(() => {
     if (classesProp) return;
     const fetchClasses = async () => {
