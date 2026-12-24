@@ -10,7 +10,7 @@ const Quizzes = () => {
   const { classId, subjectId } = useTeacherClass();
   const [quizzes, setQuizzes] = useState([]);
   const [showForm, setShowForm] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [reloadKey, setReloadKey] = useState(0);

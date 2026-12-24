@@ -18,7 +18,7 @@ const Groups = () => {
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [activeGroupId, setActiveGroupId] = useState(null);
   const [editGroupMode, setEditGroupMode] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [reloadKey, setReloadKey] = useState(0);
 

@@ -12,7 +12,7 @@ const Assessments = () => {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!classId || !subjectId) return;
