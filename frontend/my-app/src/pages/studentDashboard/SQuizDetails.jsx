@@ -8,6 +8,7 @@ const SQuizDetails = () => {
   const navigate = useNavigate();
 
   const [quiz, setQuiz] = useState(null);
+  const [mySubmission, setMySubmission] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,6 +33,17 @@ const SQuizDetails = () => {
       }
     };
     getQuiz();
+
+    // Check whether the student already submitted this quiz
+    const getMyResult = async () => {
+      try {
+        const res = await API.get(`/api/quizzes/${id}/result`);
+        setMySubmission(res.data.submission || null);
+      } catch {
+        // 404 = not submitted yet — expected
+      }
+    };
+    getMyResult();
   }, [id]);
 
   // Handle tracking student selection changes
@@ -57,12 +69,13 @@ const SQuizDetails = () => {
       setIsSubmitting(true);
 
       // Send the answers dictionary to your submission endpoint
-      await API.post(`/api/quizzes/${id}/submit`, {
+      const res = await API.post(`/api/quizzes/${id}/submit`, {
         answers: answers, // Sends data formatted as e.g., { "q_id_1": "Paris", "q_id_2": "True" }
       });
 
-      alert("Quiz submitted successfully!");
-      navigate("/student/quizzes"); // Route back to student dashboard feed
+      setMySubmission(res.data.submission);
+      alert(`Quiz submitted! Score: ${res.data.submission?.score?.percentage ?? "—"}%`);
+      navigate("/student-dashboard/quizzes"); // Route back to subject picker
     } catch (err) {
       console.error("Submission error:", err);
       alert("Failed to submit quiz responses. Please try again.");
@@ -117,7 +130,24 @@ const SQuizDetails = () => {
         </div>
       </div>
 
+      {/* Already-submitted result */}
+      {mySubmission && (
+        <div className="card mb-8 text-center">
+          <Award className="w-10 h-10 mx-auto mb-3 text-[var(--accent)]" />
+          <h2 className="text-xl font-bold m-0">Quiz Submitted</h2>
+          <p className="mt-2 mb-1 text-3xl font-bold text-[var(--primary)]">
+            {mySubmission.score?.percentage ?? "—"}%
+          </p>
+          <p className="text-sm opacity-70 m-0">
+            {mySubmission.score?.obtained ?? 0} / {mySubmission.score?.total ?? 0} points
+            {mySubmission.status === "graded" ? " • Graded" : " • Awaiting grading"}
+          </p>
+          {mySubmission.feedback && <p className="mt-3 text-sm opacity-80">Feedback: {mySubmission.feedback}</p>}
+        </div>
+      )}
+
       {/* Core Question Processing Engine List Wrapper */}
+      {!mySubmission && (
       <div className="space-y-1">
         {quiz.questions?.map((que, index) => {
           const isAnswered = answers[que._id] !== undefined && answers[que._id] !== "";
@@ -214,8 +244,10 @@ const SQuizDetails = () => {
           );
         })}
       </div>
+      )}
 
       {/* Global Form Context Control Confirmation Bar */}
+      {!mySubmission && (
       <div className="mt-10 pt-6 border-t border-[var(--border)] flex justify-end">
         <button
           onClick={handleSubmitQuiz}
@@ -231,6 +263,7 @@ const SQuizDetails = () => {
           )}
         </button>
       </div>
+      )}
     </div>
   );
 };

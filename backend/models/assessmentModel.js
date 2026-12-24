@@ -16,8 +16,8 @@ const submissionSchema = new mongoose.Schema(
           type: String,
         },
       ],
-      textSubmission: String,
     },
+    textSubmission: String,
     status: {
       type: String,
       enum: ["pending", "submitted", "graded", "returned"],

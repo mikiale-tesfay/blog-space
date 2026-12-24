@@ -34,30 +34,31 @@ const submissionSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    groupId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Group",
-      required: true,
-    },
 
-    files: [
+    // Per-question responses. isCorrect/score are auto-graded for MCQ/TrueFalse
+    // at submit time; ShortAnswer stays null until a teacher grades it.
+    answers: [
       {
-        url: String,
-        name: String,
-        size: Number,
-        type: String,
+        questionId: {
+          type: mongoose.Schema.Types.ObjectId,
+          required: true,
+        },
+        answer: String,
+        isCorrect: Boolean,
+        score: Number,
       },
     ],
-    textSubmission: String,
+
+    score: {
+      obtained: Number,
+      total: Number,
+      percentage: Number,
+    },
+
     status: {
       type: String,
       enum: ["pending", "submitted", "graded", "returned"],
-      default: "pending",
-    },
-    grade: {
-      score: Number,
-      maxScore: Number,
-      percentage: Number,
+      default: "submitted",
     },
     feedback: String,
     submittedAt: Date,

@@ -36,6 +36,7 @@ import StudentHomePage from "./pages/studentDashboard/HomePage";
 import Courses from "./pages/studentDashboard/Courses";
 import SubjectPicker from "./pages/studentDashboard/SubjectPicker";
 import SSubjectAssessments from "./pages/studentDashboard/SSubjectAssessments";
+import QuizSubmissions from "./pages/TeacherDashboard/QuizSubmissions";
 import HomeLayout from "./components/layout/HomeLayout";
 import SAssessmentDetails from "./pages/studentDashboard/SAssessmentDetails";
 import Resources1 from "./pages/TeacherDashboard/ResourceForm";
@@ -101,6 +102,7 @@ const App = () => {
               <Route path="/teacher-dashboard" element={<TeacherDashboard />}>
                 <Route path="" element={<TeacherDashboardOverview />} />
                 <Route path="quizzes" element={<Quizzes />} />
+                <Route path="quizzes/:quizId/submissions" element={<QuizSubmissions />} />
                 <Route path="assessments" element={<Assessments />} />
                 <Route path="groups" element={<GroupsPage />} />
                 <Route path="settings" element={<TSettings />} />

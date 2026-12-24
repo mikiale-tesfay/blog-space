@@ -2,6 +2,7 @@ import { API } from "@/api/Axios";
 import QuizForm from "@/components/pages/QuizForm";
 import { BookOpen, Plus, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import ClassRequired from "./ClassRequired";
 import { useTeacherClass } from "./useTeacherClass";
 import DotLoader from "@/components/Loaders/DotLoader";
@@ -110,13 +111,18 @@ const Quizzes = () => {
                   {quiz.questions?.length || 0} questions • {quiz.scheduleDate ? new Date(quiz.scheduleDate).toLocaleDateString() : ""}
                 </p>
               </div>
-              <button
-                onClick={() => handleDelete(quiz._id)}
-                className="p-2 text-error hover:bg-error/10 rounded transition-colors"
-                title="Delete quiz"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link to={`/teacher-dashboard/quizzes/${quiz._id}/submissions`} className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100">
+                  Submissions
+                </Link>
+                <button
+                  onClick={() => handleDelete(quiz._id)}
+                  className="p-2 text-error hover:bg-error/10 rounded transition-colors"
+                  title="Delete quiz"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>

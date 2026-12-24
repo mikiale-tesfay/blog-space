@@ -21,6 +21,7 @@ import resourceRouter from "./routes/resource.js";
 import topicsRouter from "./routes/topics.js";
 import departmentRoutes from "./routes/departmentRoutes.js";
 import schoolRoutes from "./routes/schoolRoutes.js";
+import quizRoutes from "./routes/quizRoutes.js";
 
 // configs
 dotenv.config();
@@ -57,6 +58,7 @@ app.use("/api/resources", resourceRouter);
 app.use("/api/topics", topicsRouter);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/schools", schoolRoutes);
+app.use("/api/quizzes", quizRoutes);
 
 // error middleware
 app.use(errHanler);
