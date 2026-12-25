@@ -110,12 +110,12 @@ const App = () => {
               </Route>
 
               {/* STUDENT DASHBOARD */}
+              <Route path="/quizzes/:id" element={<SQuizDetails />} />
               <Route path="/student-dashboard" element={<StudentDashboard />}>
                 <Route path="home" element={<StudentHomePage />} />
                 <Route path="courses" element={<Courses />} />
                 <Route path="quizzes" element={<SubjectPicker section="quizzes" title="Quizzes" />} />
                 <Route path="quizzes/subject/:subjectId" element={<SQuizzes />} />
-                <Route path="quizzes/:id" element={<SQuizDetails />} />
                 <Route path="assessments" element={<SubjectPicker section="assessments" title="Assessments" />} />
                 <Route path="assessments/subject/:subjectId" element={<SSubjectAssessments />} />
                 <Route path="assessments/:id" element={<SAssessmentDetails />} />

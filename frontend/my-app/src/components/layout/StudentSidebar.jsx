@@ -175,7 +175,7 @@ const StudentSidebar = ({ unreadNotifications = 0 }) => {
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <Link to="/" className="font-mono text-xl font-bold text-yellow-900">
-            Eshe.Portal
+            Student.Portal
           </Link>
         </div>
 

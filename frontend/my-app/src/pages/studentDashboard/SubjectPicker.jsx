@@ -185,9 +185,6 @@ const SubjectPicker = ({ section = "courses", title = "Courses" }) => {
       {/* Header */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-primary">
-            <Sparkles className="h-4 w-4" />
-          </span>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
         </div>
 

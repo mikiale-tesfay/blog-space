@@ -1,152 +1,177 @@
 import { API } from "@/api/Axios";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
-import { BookOpen, Clock, User, Calendar, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
+import { ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
 
 const SQuizzes = () => {
   const { subjectId } = useParams();
   const [quizzes, setQuizzes] = useState([]);
   const [student, setStudent] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const classId = student?.classId?._id;
 
-  // FETCH STUDENT
-  useEffect(() => {
-    const getStudent = async () => {
-      try {
-        const res = await API.get(`/api/students/me`);
-        setStudent(res.data.student || {});
-      } catch (err) {
-        console.error("Error fetching student profile:", err);
-        setError("Failed to load profile data.");
-      }
-    };
-    getStudent();
+  const getStudent = useCallback(async () => {
+    try {
+      const res = await API.get(`/api/students/me`);
+      setStudent(res.data.student || {});
+    } catch (err) {
+      console.error("Error fetching student profile:", err);
+      setError("Failed to load profile data.");
+      setIsLoading(false);
+    }
   }, []);
 
-  // FETCH CLASS QUIZZES FOR A SUBJECT
   useEffect(() => {
+    getStudent();
+  }, [getStudent]);
+
+  const getQuizzes = useCallback(async () => {
     if (!classId) return;
-
-    const getQuizzes = async () => {
-      try {
-        setIsLoading(true);
-        const res = await API.get(`/api/classes/${classId}/quizzes/${subjectId}`);
-
-        // Safety filter: Only let students look at Published items
-        const publishedOnly = (res.data.quizzes || []).filter((quiz) => quiz.status === "Published");
-        setQuizzes(publishedOnly);
-      } catch (err) {
-        console.error("Error fetching quizzes:", err);
-        setError("Failed to load assigned quizzes.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    getQuizzes();
+    try {
+      setIsLoading(true);
+      setError(null);
+      const res = await API.get(`/api/classes/${classId}/quizzes/${subjectId}`);
+      const publishedOnly = (res.data.quizzes || []).filter((quiz) => quiz.status === "Published");
+      setQuizzes(publishedOnly);
+    } catch (err) {
+      console.error("Error fetching quizzes:", err);
+      setError("Failed to load assigned quizzes.");
+    } finally {
+      setIsLoading(false);
+    }
   }, [classId, subjectId]);
 
-  // Loading State
+  useEffect(() => {
+    getQuizzes();
+  }, [getQuizzes]);
 
-  // Error Banner State
-  if (error) {
+  const hasSubmitted = (quiz) => {
+    if (!student?._id || !quiz.submissions) return false;
+    return quiz.submissions.some((sub) => (sub.studentId?._id || sub.studentId) === student._id);
+  };
+
+  // Error
+  if (error && !isLoading) {
     return (
-      <div className="flex items-start max-w-lg gap-3 mx-auto my-8 border-l-4 card border-error">
-        <AlertCircle className="w-5 h-5 text-error shrink-0 mt-0.5" />
-        <p className="m-0 font-medium text-error">{error}</p>
+      <div className="max-w-xl mx-auto px-6 py-12">
+        <div className="flex items-start gap-3 p-4 border border-red-300 rounded bg-red-50">
+          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-base font-medium text-red-700">{error}</p>
+            <button
+              onClick={() => {
+                setError(null);
+                getStudent();
+              }}
+              className="mt-2 inline-flex items-center gap-1.5 text-base font-medium text-red-700 hover:underline"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Try again
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
-  // Step 2: Quizzes List View for Selected Subject
   return (
-    <>
-      {isLoading && !error && (
-        <div className="flex flex-col items-center justify-center p-12 text-center opacity-80 min-h-[50vh]">
-          <div className="w-8 h-8 mb-4 border-b-2 rounded-full animate-spin border-primary"></div>
-          <p className="text-sm font-medium tracking-wide">Loading assignment schedules...</p>
+    <div className="max-w-4xl mx-auto px-6 py-8">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-10">
+        <Link
+          to="/student-dashboard/quizzes"
+          className="p-1.5 -ml-1.5 rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300"
+          aria-label="Back to subjects"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Link>
+        <h1 className="text-2xl font-semibold tracking-tight">Quizzes</h1>
+      </div>
+
+      {/* Loading */}
+      {isLoading && (
+        <div className="space-y-6" aria-busy="true" aria-live="polite">
+          <span className="sr-only">Loading quizzes...</span>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="animate-pulse space-y-3 pb-6 border-b border-gray-200">
+              <div className="h-5 bg-gray-200 rounded w-1/3" />
+              <div className="h-4 bg-gray-100 rounded w-2/3" />
+              <div className="h-4 bg-gray-100 rounded w-1/4" />
+            </div>
+          ))}
         </div>
       )}
 
-      <div className="py-3 mx-auto md:p-6">
-        {/* Navigation & Header */}
-        <div className="flex items-center gap-3 mb-6 ml-2">
-          <Link to="/student-dashboard/quizzes" className="p-2 transition-colors rounded-lg hover:bg-gray-100" aria-label="Back to subjects">
-            <ArrowLeft className="w-5 h-5" />
+      {/* Empty */}
+      {!isLoading && quizzes.length === 0 && !error && (
+        <div className="py-16 text-center">
+          <p className="text-lg font-medium">All caught up</p>
+          <p className="mt-2 text-base text-gray-600">No pending quizzes for this subject right now.</p>
+          <Link to="/student-dashboard/quizzes" className="mt-6 inline-block text-base font-medium text-blue-700 hover:underline">
+            Browse other subjects
           </Link>
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-bold tracking-tight">Quizzes</h2>
-          </div>
         </div>
+      )}
 
-        {/* Empty State Banner */}
-        {quizzes.length === 0 ? (
-          <div className="border-dashed opacity-75">
-            <p className="m-0 text-base font-medium">All caught up! No pending quizzes for this subject.</p>
-          </div>
-        ) : (
-          /* Quiz Grid Area */
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {quizzes.map((quiz) => (
-              <div key={quiz._id} className="flex flex-col justify-between gap-5 transition-shadow card min-h-70 hover:shadow-md">
-                {/* Card Header row */}
-                <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <h3 className="m-0 text-base font-bold leading-snug">{quiz.title}</h3>
-                    <span className="flex items-center gap-1 badge badge-success shrink-0 whitespace-nowrap">
-                      <Clock className="w-3 h-3" />
-                      {quiz.duration} Mins
-                    </span>
+      {/* List — simple divided rows, no boxes, no colors */}
+      {!isLoading && quizzes.length > 0 && (
+        <ul className="">
+          {quizzes.map((quiz) => {
+            const submitted = hasSubmitted(quiz);
+            const questionCount = quiz.questions?.length ?? 0;
+            const scheduled = quiz.scheduleDate ? new Date(quiz.scheduleDate) : null;
+
+            return (
+              <li key={quiz._id} className="border-b border-border py-6 first:border-t">
+                <div className="flex items-start justify-between gap-6">
+                  {/* Left: text */}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xl font-semibold leading-snug truncate">{quiz.title}</h2>
+
+                    {quiz.description && <p className="mt-2 text-base leading-relaxed text-gray-600 line-clamp-2">{quiz.description}</p>}
+
+                    <p className="mt-3 text-base text-gray-600">
+                      {quiz.createdBy?.name || "Teacher"}
+                      {" · "}
+                      {quiz.duration} min
+                      {" · "}
+                      {questionCount} {questionCount === 1 ? "question" : "questions"}
+                      {" · "}
+                      {scheduled
+                        ? scheduled.toLocaleDateString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "Immediate"}
+                    </p>
+
+                    {submitted && <p className="mt-1 text-base text-gray-500">Completed</p>}
                   </div>
-                  {quiz.description && <p className="mt-2 mb-0 text-sm leading-relaxed opacity-70 line-clamp-2">{quiz.description}</p>}
+
+                  {/* Right: action */}
+                  <div className="shrink-0 pt-1">
+                    <Link
+                      to={`/quizzes/${quiz._id}`}
+                      className={
+                        submitted
+                          ? "inline-block px-4 py-1 text-base font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50"
+                          : "inline-block px-4 py-1 text-base font-medium text-white bg-green-800 rounded hover:bg-green-700"
+                      }
+                      aria-label={submitted ? `Review quiz: ${quiz.title}` : `Start quiz: ${quiz.title}`}
+                    >
+                      {submitted ? "Review Quiz" : "Start Quiz"}
+                    </Link>
+                  </div>
                 </div>
-
-                {/* Instructions Box layout */}
-                {quiz.instructions && quiz.instructions.length > 0 && (
-                  <div className="p-3 text-xs border rounded-lg bg-muted border-border-muted">
-                    <span className="font-bold block uppercase tracking-wider opacity-75 mb-1.5">Instructions:</span>
-                    <div className="space-y-1">
-                      {quiz.instructions.map((ins, index) => (
-                        <p key={index} className="flex items-start gap-2 m-0 leading-normal">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
-                          <span className="opacity-90">{ins}</span>
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Meta information strip footer */}
-                <div className="flex items-center justify-between pt-4 mt-auto text-xs border-t border-border opacity-80">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <User className="w-5 h-5 -ml-1 text-primary" />
-                      <span>
-                        Instructor: <strong className="opacity-90">{quiz.createdBy?.name || "Teacher"}</strong>
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 opacity-70" />
-                      <span>Date: {quiz.scheduleDate ? new Date(quiz.scheduleDate).toLocaleDateString() : "Immediate"}</span>
-                    </div>
-                  </div>
-
-                  <Link
-                    to={`/student-dashboard/quizzes/${quiz._id}`}
-                    className="px-4 py-2 text-xs font-semibold tracking-wide no-underline shadow-sm btn btn-primary"
-                  >
-                    Start Test
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 };
 
