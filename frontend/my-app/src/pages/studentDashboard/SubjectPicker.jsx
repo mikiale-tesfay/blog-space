@@ -100,8 +100,8 @@ const SECTION_LINKS = {
 };
 
 const SubjectCardSkeleton = () => (
-  <div className="h-72 animate-pulse overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
-    <div className="h-60 w-full bg-slate-100" />
+  <div className="h-20 animate-pulse overflow-hidden rounded border border-slate-100 bg-white shadow-sm">
+    <div className="h-full w-full bg-slate-100" />
     <div className="space-y-2 p-5">
       <div className="h-5 w-32 rounded bg-slate-100" />
       <div className="h-4 w-48 rounded bg-slate-100" />
@@ -181,52 +181,53 @@ const SubjectPicker = ({ section = "courses", title = "Courses" }) => {
   const buildLink = SECTION_LINKS[section] ?? SECTION_LINKS.courses;
 
   return (
-    <div className="min-h-screen px-4 py-8 md:px-8 mx-auto">
-      {/* Header */}
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
+    <div className="min-h-[calc(100vh-64px)] max-w-xl px-4 py-8 md:px-8 mx-auto">
+      <div className="p-3 border rounded-lg min-h-150">
+        {/* Header */}
+        <div className="mb-8 flex flex-col gap-4  sm:justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search subjects..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm text-slate-800 placeholder-slate-400 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search subjects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm text-slate-800 placeholder-slate-400 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
+        {!loading && error && <p className="w-full px-4 py-2 border rounded mb-3 border-red-500 bg-red-50 text-red-600">{error}</p>}
+        {/* Content */}
+        {loading ? (
+          <div className="flex flex-col gap-3">
+            {[1, 2, 3].map((i) => (
+              <SubjectCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredSubjects.length === 0 ? (
+          <EmptyState hasQuery={Boolean(searchQuery.trim())} />
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-3">
+            {filteredSubjects.map((sub) => (
+              <Link
+                key={sub._id}
+                to={buildLink(sub._id)}
+                className="flex w-full flex-col overflow-hidden rounded border border-slate-200 bg-white hover:bg-gray-50 dark:hover:bg-muted shadow-sm transition-all duration-200"
+              >
+                <div className="p-5">
+                  <h3 className="text-lg font-bold text-slate-800">{sub.name}</h3>
+                  {sub.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{sub.description}</p>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
-
-      {!loading && error && <p className="w-full px-4 py-2 border rounded mb-3 border-red-500 bg-red-50 text-red-600">{error}</p>}
-      {/* Content */}
-      {loading ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <SubjectCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : filteredSubjects.length === 0 ? (
-        <EmptyState hasQuery={Boolean(searchQuery.trim())} />
-      ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredSubjects.map((sub) => (
-            <Link
-              key={sub._id}
-              to={buildLink(sub._id)}
-              className="group flex flex-col overflow-hidden rounded border border-slate-200/80 bg-white shadow-sm transition-all duration-200"
-            >
-              <SubjectGraphic seed={sub._id || sub.name} />
-              <div className="p-5">
-                <h3 className="text-lg font-bold text-slate-800 transition-colors group-hover:text-blue-900">{sub.name}</h3>
-                {sub.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{sub.description}</p>}
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
     </div>
   );
 };

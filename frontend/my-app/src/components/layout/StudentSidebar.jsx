@@ -163,57 +163,60 @@ const StudentSidebar = ({ unreadNotifications = 0 }) => {
   const isActive = (item) => item.match?.(location.pathname) ?? location.pathname === item.path;
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
-      <div className="flex items-center justify-between gap-3 px-3 py-2.5 md:px-4">
-        {/* Left: mobile menu + logo */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 md:hidden"
-            aria-label="Toggle navigation"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-          <Link to="/" className="font-mono text-xl font-bold text-yellow-900">
-            Student.Portal
-          </Link>
-        </div>
-
-        {/* Center: desktop nav */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((item) => (
-            <NavLink key={item.path} to={item.path} icon={item.icon} label={item.label} isActive={isActive(item)} />
-          ))}
-        </nav>
-
-        {/* Right: notifications + avatar */}
-        <div className="flex items-center gap-1">
-          <NotificationBell unreadCount={unreadNotifications} />
-          <AvatarMenu />
-        </div>
-      </div>
-
-      {/* Mobile panel */}
-      {mobileMenuOpen && (
-        <>
-          <div className="fixed inset-0 top-0 z-40 bg-black/20 md:hidden" onClick={() => setMobileMenuOpen(false)} />
-          <nav className="absolute left-0 right-0 z-50 border-b border-gray-200 bg-white px-3 py-3 shadow-lg md:hidden">
-            <div className="flex flex-col gap-1">
+    <>
+      <span className="h-10 bg-black flex items-center gap-4 text-white font-sans"></span>
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
+        <div className="flex items-center justify-between gap-3 px-3 py-2.5 md:px-4">
+          {/* Left: mobile menu + logo */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 md:hidden"
+              aria-label="Toggle navigation"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+            <Link to="/" className="font-mono text-xl font-bold text-yellow-900">
+              Student.Portal
+            </Link>
+            <nav className="hidden items-center gap-1 md:flex ml-8">
               {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  icon={item.icon}
-                  label={item.label}
-                  isActive={isActive(item)}
-                  onClick={() => setMobileMenuOpen(false)}
-                />
+                <NavLink key={item.path} to={item.path} icon={item.icon} label={item.label} isActive={isActive(item)} />
               ))}
-            </div>
-          </nav>
-        </>
-      )}
-    </header>
+            </nav>
+          </div>
+
+          {/* Center: desktop nav */}
+
+          {/* Right: notifications + avatar */}
+          <div className="flex items-center gap-1">
+            <NotificationBell unreadCount={unreadNotifications} />
+            <AvatarMenu />
+          </div>
+        </div>
+
+        {/* Mobile panel */}
+        {mobileMenuOpen && (
+          <>
+            <div className="fixed inset-0 top-0 z-40 bg-black/20 md:hidden" onClick={() => setMobileMenuOpen(false)} />
+            <nav className="absolute left-0 right-0 z-50 border-b border-gray-200 bg-white px-3 py-3 shadow-lg md:hidden">
+              <div className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    icon={item.icon}
+                    label={item.label}
+                    isActive={isActive(item)}
+                    onClick={() => setMobileMenuOpen(false)}
+                  />
+                ))}
+              </div>
+            </nav>
+          </>
+        )}
+      </header>
+    </>
   );
 };
 
