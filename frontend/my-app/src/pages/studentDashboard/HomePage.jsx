@@ -70,9 +70,7 @@ const HomePage = () => {
       {/* Greeting */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900">Hi, {firstName}</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {[className, departmentName, schoolName].filter(Boolean).join(" • ") || "Welcome back"}
-        </p>
+        <p className="mt-1 text-sm text-slate-500">{[className, departmentName, schoolName].filter(Boolean).join(" • ") || "Welcome back"}</p>
       </div>
 
       {/* My Group status */}

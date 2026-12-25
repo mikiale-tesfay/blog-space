@@ -1,10 +1,13 @@
 import { API } from "@/api/Axios";
 import React, { useEffect, useState, useCallback } from "react";
-import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import SubjectPicker from "./SubjectPicker";
 
 const SQuizzes = () => {
-  const { subjectId } = useParams();
+  const { subjectId: paramSubjectId } = useParams();
+  const [searchParams] = useSearchParams();
+  const subjectId = searchParams.get("subject") || paramSubjectId;
   const [quizzes, setQuizzes] = useState([]);
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -28,7 +31,7 @@ const SQuizzes = () => {
   }, [getStudent]);
 
   const getQuizzes = useCallback(async () => {
-    if (!classId) return;
+    if (!classId || !subjectId) return;
     try {
       setIsLoading(true);
       setError(null);
@@ -51,6 +54,11 @@ const SQuizzes = () => {
     if (!student?._id || !quiz.submissions) return false;
     return quiz.submissions.some((sub) => (sub.studentId?._id || sub.studentId) === student._id);
   };
+
+  // No subject selected — show the subject picker
+  if (!subjectId) {
+    return <SubjectPicker section="quizzes" title="Quizzes" />;
+  }
 
   // Error
   if (error && !isLoading) {
@@ -80,13 +88,6 @@ const SQuizzes = () => {
     <div className="max-w-4xl mx-auto px-6 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-10">
-        <Link
-          to="/student-dashboard/quizzes"
-          className="p-1.5 -ml-1.5 rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300"
-          aria-label="Back to subjects"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
         <h1 className="text-2xl font-semibold tracking-tight">Quizzes</h1>
       </div>
 

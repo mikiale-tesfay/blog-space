@@ -2,6 +2,7 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import AdminSidebar from "./AdminSidebar";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { useToggleStore } from "@/store/toggle";
 
 const AdminDashboard = () => {
@@ -27,6 +28,7 @@ const AdminDashboard = () => {
         <AdminSidebar />
 
         <div className="flex-1 w-full">
+          {/* <Breadcrumbs /> */}
           <Outlet />
         </div>
       </div>

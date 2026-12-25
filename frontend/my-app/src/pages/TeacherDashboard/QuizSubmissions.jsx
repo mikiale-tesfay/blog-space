@@ -116,12 +116,11 @@ const QuizSubmissions = () => {
   return (
     <div className="p-4 max-w-5xl mx-auto">
       <div className="flex items-center gap-3 mb-6">
-        <Link to="/teacher-dashboard/quizzes" className="p-2 transition-colors rounded-lg hover:bg-gray-100" aria-label="Back to quizzes">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
         <div>
           <h1 className="text-2xl font-bold">{quiz?.title} — Submissions</h1>
-          <p className="text-sm text-gray-500">{submissions.length} submission{submissions.length === 1 ? "" : "s"}</p>
+          <p className="text-sm text-gray-500">
+            {submissions.length} submission{submissions.length === 1 ? "" : "s"}
+          </p>
         </div>
       </div>
 

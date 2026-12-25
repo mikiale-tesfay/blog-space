@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import TeacherTopbar from "./TeacherTopbar";
 import TeacherSidebar from "./TeacherSidebar";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import SelectClass from "@/pages/TeacherDashboard/SelectClass";
 import { API } from "@/api/Axios";
 import { useSelectStore } from "@/store/store";
@@ -42,6 +43,7 @@ const TeacherDashboard = () => {
         <TeacherSidebar />
         {/* Pages */}
         <div className={`w-full min-h-[calc(100vh-128px)] overflow-y-auto no-scrollbar`}>
+          {/* <Breadcrumbs /> */}
           <Outlet />
         </div>
       </div>

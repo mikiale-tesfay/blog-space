@@ -1,10 +1,13 @@
 import { API } from "@/api/Axios";
 import { AlertCircle, ArrowLeft, BookOpen, Calendar } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import SubjectPicker from "./SubjectPicker";
 
 const SSubjectAssessments = () => {
-  const { subjectId } = useParams();
+  const { subjectId: paramSubjectId } = useParams();
+  const [searchParams] = useSearchParams();
+  const subjectId = searchParams.get("subject") || paramSubjectId;
   const [assessments, setAssessments] = useState([]);
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -53,6 +56,11 @@ const SSubjectAssessments = () => {
     };
   }, [classId, subjectId]);
 
+  // No subject selected — show the subject picker
+  if (!subjectId) {
+    return <SubjectPicker section="assessments" title="Assessments" />;
+  }
+
   if (error) {
     return (
       <div className="flex items-start max-w-lg gap-3 mx-auto my-8 border-l-4 card border-error">
@@ -66,10 +74,6 @@ const SSubjectAssessments = () => {
     <div className="py-3 mx-auto md:p-6 max-w-5xl">
       {/* Navigation & Header */}
       <div className="flex items-center gap-3 mb-6 ml-2">
-        <Link to="/student-dashboard/assessments" className="p-2 transition-colors rounded-lg hover:bg-gray-100" aria-label="Back to subjects">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <BookOpen className="w-5 h-5 text-primary" />
         <h2 className="text-lg font-bold tracking-tight">Assessments</h2>
       </div>
 
@@ -85,7 +89,11 @@ const SSubjectAssessments = () => {
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {assessments.map((ass) => (
-            <Link key={ass._id} to={`/student-dashboard/assessments/${ass._id}`} className="flex flex-col justify-between gap-5 transition-shadow card min-h-40 hover:shadow-md">
+            <Link
+              key={ass._id}
+              to={`/student-dashboard/assessments/${ass._id}`}
+              className="flex flex-col justify-between gap-5 transition-shadow card min-h-40 hover:shadow-md"
+            >
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <h3 className="m-0 text-base font-bold leading-snug">{ass.title}</h3>

@@ -34,7 +34,6 @@ import StudentDashboard from "./components/layout/StudentDashboard";
 import SQuizDetails from "./pages/studentDashboard/SQuizDetails";
 import StudentHomePage from "./pages/studentDashboard/HomePage";
 import Courses from "./pages/studentDashboard/Courses";
-import SubjectPicker from "./pages/studentDashboard/SubjectPicker";
 import SSubjectAssessments from "./pages/studentDashboard/SSubjectAssessments";
 import QuizSubmissions from "./pages/TeacherDashboard/QuizSubmissions";
 import HomeLayout from "./components/layout/HomeLayout";
@@ -114,10 +113,8 @@ const App = () => {
               <Route path="/student-dashboard" element={<StudentDashboard />}>
                 <Route path="home" element={<StudentHomePage />} />
                 <Route path="courses" element={<Courses />} />
-                <Route path="quizzes" element={<SubjectPicker section="quizzes" title="Quizzes" />} />
-                <Route path="quizzes/subject/:subjectId" element={<SQuizzes />} />
-                <Route path="assessments" element={<SubjectPicker section="assessments" title="Assessments" />} />
-                <Route path="assessments/subject/:subjectId" element={<SSubjectAssessments />} />
+                <Route path="quizzes" element={<SQuizzes />} />
+                <Route path="assessments" element={<SSubjectAssessments />} />
                 <Route path="assessments/:id" element={<SAssessmentDetails />} />
                 <Route path="messages" element={<SMessages />} />
                 <Route path="notifications" element={<SNotifications />} />

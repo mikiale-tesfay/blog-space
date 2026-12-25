@@ -95,8 +95,8 @@ const SubjectGraphic = ({ seed }) => {
 
 const SECTION_LINKS = {
   courses: (id) => `/resources/${id}`,
-  quizzes: (id) => `/student-dashboard/quizzes/subject/${id}`,
-  assessments: (id) => `/student-dashboard/assessments/subject/${id}`,
+  quizzes: (id) => `/student-dashboard/quizzes?subject=${id}`,
+  assessments: (id) => `/student-dashboard/assessments?subject=${id}`,
 };
 
 const SubjectCardSkeleton = () => (
@@ -181,8 +181,8 @@ const SubjectPicker = ({ section = "courses", title = "Courses" }) => {
   const buildLink = SECTION_LINKS[section] ?? SECTION_LINKS.courses;
 
   return (
-    <div className="min-h-[calc(100vh-64px)] max-w-xl px-4 py-8 md:px-8 mx-auto">
-      <div className="p-3 border rounded-lg min-h-150">
+    <div className="min-h-[calc(100vh-64px)] max-w-lg px-4 py-8 md:px-8 mx-auto">
+      <div className="p-3 border rounded-lg min-h-120 pt-6 border-gray-400 dark:border-border">
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4  sm:justify-between">
           <div className="flex items-center gap-2">
@@ -217,11 +217,10 @@ const SubjectPicker = ({ section = "courses", title = "Courses" }) => {
               <Link
                 key={sub._id}
                 to={buildLink(sub._id)}
-                className="flex w-full flex-col overflow-hidden rounded border border-slate-200 bg-white hover:bg-gray-50 dark:hover:bg-muted shadow-sm transition-all duration-200"
+                className="flex w-full flex-col overflow-hidden rounded-full border border-slate-200 bg-white hover:bg-gray-50 dark:hover:bg-muted shadow-sm transition-all duration-200"
               >
-                <div className="p-5">
-                  <h3 className="text-lg font-bold text-slate-800">{sub.name}</h3>
-                  {sub.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{sub.description}</p>}
+                <div className="p-5 py-3">
+                  <h3 className="text-lg text-slate-800 line-clamp-1">{sub.name}</h3>
                 </div>
               </Link>
             ))}
