@@ -1,16 +1,15 @@
 import { API } from "@/api/Axios";
-import QuizForm from "@/components/pages/QuizForm";
 import { BookOpen, Plus, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ClassRequired from "./ClassRequired";
 import { useTeacherClass } from "./useTeacherClass";
 import DotLoader from "@/components/Loaders/DotLoader";
 
 const Quizzes = () => {
   const { classId, subjectId } = useTeacherClass();
+  const navigate = useNavigate();
   const [quizzes, setQuizzes] = useState([]);
-  const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -54,19 +53,6 @@ const Quizzes = () => {
     return <ClassRequired />;
   }
 
-  if (showForm) {
-    return (
-      <QuizForm
-        classId={classId}
-        subjectId={subjectId}
-        onDone={() => {
-          setShowForm(false);
-          refresh();
-        }}
-      />
-    );
-  }
-
   if (loading) {
     return (
       <div className="h-screen flex items-center justify-center">
@@ -79,7 +65,10 @@ const Quizzes = () => {
     <div className="p-4 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Quizzes</h1>
-        <button onClick={() => setShowForm(true)} className="btn btn-primary flex items-center gap-2">
+        <button
+          onClick={() => navigate(`/create-quiz?classId=${classId}&subjectId=${subjectId}`)}
+          className="btn btn-primary flex items-center gap-2"
+        >
           <Plus className="w-4 h-4" /> Create Quiz
         </button>
       </div>

@@ -321,6 +321,12 @@ button {
   border-radius: 10px;
 }
 
+.input {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
 .badge {
   padding: var(--spacing-1) var(--spacing-4);
   border-radius: var(--radius-full);

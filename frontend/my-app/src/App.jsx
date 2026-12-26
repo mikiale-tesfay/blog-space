@@ -61,6 +61,7 @@ import ClassDetail from "./pages/admin/ClassDetail";
 import AdminTeachers from "./pages/admin/AdminTeachers";
 import School from "./pages/admin/School";
 import StudentProfile from "./pages/studentDashboard/StudentProfile";
+import QuizWizard from "./components/pages/QuizBuilder/QuizWizard";
 
 const App = () => {
   return (
@@ -97,7 +98,7 @@ const App = () => {
               </Route>
 
               {/* TEACHER DASHBOARD */}
-
+              <Route path="create-quiz" element={<QuizWizard />} />
               <Route path="/teacher-dashboard" element={<TeacherDashboard />}>
                 <Route path="" element={<TeacherDashboardOverview />} />
                 <Route path="quizzes" element={<Quizzes />} />
