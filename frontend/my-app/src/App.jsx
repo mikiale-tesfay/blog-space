@@ -108,7 +108,7 @@ const App = () => {
                 <Route path="assessments" element={<Assessments />} />
                 <Route path="groups" element={<GroupsPage />} />
                 <Route path="settings" element={<PlaceholderPage title="Settings" />} />
-                <Route path="messages" element={<PlaceholderPage title="Messages" />} />
+                <Route path="messages" element={<Messages />} />
                 <Route path="students" element={<Results />} />
                 <Route path="attendance" element={<PlaceholderPage title="Attendance" />} />
                 <Route path="calendar" element={<PlaceholderPage title="Calendar" />} />
@@ -125,10 +125,11 @@ const App = () => {
                 <Route path="quizzes" element={<SQuizzes />} />
                 <Route path="assessments" element={<SSubjectAssessments />} />
                 <Route path="assessments/:id" element={<SAssessmentDetails />} />
-                <Route path="messages" element={<PlaceholderPage title="Chats / Messages" />} />
+                <Route path="community" element={<PlaceholderPage title="Chats / Messages" />} />
+                <Route path="messages" element={<SMessages />} />
                 <Route path="notifications" element={<PlaceholderPage title="Notifications" />} />
                 <Route path="settings" element={<PlaceholderPage title="Settings" />} />
-                <Route path="chat" element={<PlaceholderPage title="Chats / Messages" />} />
+                <Route path="chat" element={<SChat />} />
                 <Route path="profile" element={<PlaceholderPage title="Student Profile" />} />
               </Route>
 

@@ -7,11 +7,11 @@ import StudentNavbar from "./StudentNavbar";
 const StudentDashboard = () => {
   return (
     <div className="flex w-full bg-white dark:bg-muted">
-      <StudentSidebar />
+      {/* <StudentSidebar /> */}
 
       {/* Pages */}
       <div className="flex-1 w-full min-w-0 min-h-full dark:rounded-2xl bg-background">
-        {/* <StudentNavbar /> */}
+        <StudentNavbar />
         {/* <StudentTopbar /> */}
         <Outlet />
       </div>

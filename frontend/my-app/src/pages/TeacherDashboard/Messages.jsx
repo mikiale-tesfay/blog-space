@@ -1,7 +1,6 @@
+import Messenger from "@/components/messenger/Messenger";
 import React from "react";
 
-const Messages = () => {
-  return <div>Messages</div>;
-};
+const Messages = () => <Messenger />;
 
 export default Messages;

@@ -180,19 +180,6 @@ const StudentNavbar = ({ unreadNotifications = 0 }) => {
             <Link to="/" className="font-mono text-xl font-bold text-yellow-900">
               Student.Portal
             </Link>
-
-            {/* Searchbar */}
-            <div className="relative w-full max-w-xl ml-4">
-              <input
-                type="search"
-                name="search"
-                id="search"
-                placeholder="Search on orbit"
-                className="p-2 w-full py-1.75 md:py-2 focus:outline-none border bg-gray-200 dark:bg-neutral-800 pl-9 border-border rounded-full shrink"
-              />
-
-              <Search size={20} className="absolute top-3 md:top-3.5 left-3 text-gray-500" />
-            </div>
           </div>
 
           {/* Right: notifications + avatar */}

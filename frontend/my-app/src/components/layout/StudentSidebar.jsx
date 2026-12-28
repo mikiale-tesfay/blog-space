@@ -15,6 +15,7 @@ import {
   LogOut,
   Search,
   PanelLeft,
+  Sparkles,
 } from "lucide-react";
 import { useToggleStore } from "@/store/toggle";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -28,7 +29,7 @@ const LEARNING_ITEMS = [
 
 const MORE_ITEMS = [
   { path: "/campus/community", label: "Community", icon: Users, match: (p) => p.startsWith("/campus/community") },
-  { path: "/campus/community", label: "Study Groups", icon: Users, match: (p) => p.startsWith("/campus/community") },
+  // { path: "/campus/community", label: "Study Groups", icon: Users, match: (p) => p.startsWith("/campus/community") },
   { path: "/student-dashboard/messages", label: "Messages", icon: MessageSquare },
   { path: "/student-dashboard/notifications", label: "Notifications", icon: Bell },
   { path: "/student-dashboard/settings", label: "Settings", icon: Settings },
@@ -39,14 +40,14 @@ const NavLink = ({ to, icon: Icon, label, isActive, closeSidebar, collapsed }) =
     to={to}
     onClick={closeSidebar}
     title={collapsed ? label : undefined}
-    className={`flex items-center rounded-lg transition-all duration-200 whitespace-nowrap ${
-      collapsed ? "justify-center px-2 py-2" : "gap-2.5 pl-3 pr-3 py-1.5"
+    className={`flex items-center gap-2 rounded-lg transition-all duration-200 whitespace-nowrap ${
+      collapsed ? "justify-start px-2 py-2" : "gap-2.5 pl-3 pr-3 py-1.5"
     } ${isActive ? "text-gray-700 bg-blue-500/10 font-semibold" : "text-gray-600 hover:bg-blue-500/10 hover:text-gray-900"}`}
   >
     {isActive && !collapsed && <div className="w-1 h-4 bg-blue-800 rounded -ml-2 mr-1.5" />}
     {isActive && collapsed && <div className="absolute left-0 w-1 h-4 bg-blue-800 rounded" />}
     <Icon className="w-4 h-4 shrink-0" />
-    {!collapsed && <span className="text truncate">{label}</span>}
+    <span className={`text truncate ${collapsed ? "overflow-hidden" : ""}`}>{label}</span>
   </Link>
 );
 
@@ -66,7 +67,7 @@ const StudentSidebar = () => {
   return (
     <>
       <div
-        className={`${sidebarOpen ? "w-full md:w-60" : "max-md:w-0"} ${collapsed ? "md:w-16" : "md:w-60"}
+        className={`${sidebarOpen ? "w-full md:w-60" : "max-md:w-0"} ${collapsed ? "md:w-14 hover:w-60" : "md:w-60"}
           fixed lg:sticky top-0 left-0 bg-muted border-r h-screen border-border transition-all duration-300 z-40 shadow-lg
           md:relative md:shadow-none md:translate-x-0 flex flex-col
         `}
@@ -83,28 +84,33 @@ const StudentSidebar = () => {
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
-              <button onClick={closeSidebar} className="rounded-lg md:hidden border px-2 py-1 text-xs">
-                Close
-              </button>
             </div>
           </div>
 
           {/* Search (screenshot style, clickable div) */}
           {!collapsed && (
             <div className="px-3 pb-3 flex items-center gap-2">
-              <div
-                className="flex flex-1 items-center gap-2 rounded-full border border-gray-200 bg-gray-100/80 px-3 py-1.5 cursor-pointer"
-                title="Search"
-              >
+              <div className="flex flex-1 items-center gap-2 rounded-md border border-gray-200 bg-gray-100 px-3 py-2.5 cursor-pointer" title="Search">
                 <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                 <span className="w-full text-xs text-gray-400">Search</span>
                 <span className="text-[10px] text-gray-400 border border-gray-300 rounded px-1 py-0.5 leading-none">⌘K</span>
               </div>
-              <button className="p-1.5 rounded-full text-gray-500 hover:bg-gray-200/60" title="Notifications">
-                <Bell className="w-4 h-4" />
-              </button>
             </div>
           )}
+
+          <div className="px-2 mb-3">
+            <div onClick={() => setCollapsed(true)}>
+              <NavLink
+                key={""}
+                to={"/student-dashboard/chat"}
+                icon={Sparkles}
+                label={"Talk AI"}
+                isActive={isActive("/student-dashboard/chat")}
+                closeSidebar={closeSidebar}
+                collapsed={collapsed}
+              />
+            </div>
+          </div>
 
           {/* Nav */}
           <div className="flex-1 px-2 py-1 overflow-y-auto overflow-x-hidden">
@@ -190,8 +196,8 @@ const StudentSidebar = () => {
 
             <button
               onClick={() => setAccountOpen((v) => !v)}
-              className={`flex w-full items-center rounded-xl px-2 py-2 text-left bg-white border border-transparent hover:border-border ${
-                collapsed ? "justify-center" : "gap-2.5"
+              className={`flex w-full items-center rounded-xl px-2 py-2 text-left bg-white border border-transparent hover:border-border gap-2 ${
+                collapsed ? "" : ""
               }`}
             >
               {user?.avatarUrl ? (
@@ -201,12 +207,11 @@ const StudentSidebar = () => {
                   {(user?.name || "S").charAt(0).toUpperCase()}
                 </span>
               )}
-              {!collapsed && (
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-gray-800">{user?.name || "Student"}</span>
-                  <span className="block truncate text-xs text-gray-400">{user?.email || ""}</span>
-                </span>
-              )}
+
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium text-gray-800">{user?.name || "Student"}</span>
+                <span className="block truncate text-xs text-gray-400">{user?.email || ""}</span>
+              </span>
             </button>
           </div>
         </div>
