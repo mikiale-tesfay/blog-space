@@ -49,6 +49,7 @@ import SChat from "./pages/studentDashboard/SChat";
 import SNotifications from "./pages/studentDashboard/SNotifications";
 import Chapters from "./pages/studentDashboard/Chapters";
 import TeacherDashboardOverview from "./pages/TeacherDashboard/TeacherDashboardOverview";
+import PlaceholderPage from "./pages/TeacherDashboard/PlaceholderPage";
 import SavedPosts from "./pages/posts/SavedPosts";
 import Communities from "./pages/Communities";
 import LandingPage from "./pages/LandingPage";
@@ -105,8 +106,14 @@ const App = () => {
                 <Route path="quizzes/:quizId/submissions" element={<QuizSubmissions />} />
                 <Route path="assessments" element={<Assessments />} />
                 <Route path="groups" element={<GroupsPage />} />
-                <Route path="settings" element={<TSettings />} />
-                <Route path="messages" element={<Messages />} />
+                <Route path="settings" element={<PlaceholderPage title="Settings" />} />
+                <Route path="messages" element={<PlaceholderPage title="Messages" />} />
+                <Route path="students" element={<PlaceholderPage title="Students" />} />
+                <Route path="attendance" element={<PlaceholderPage title="Attendance" />} />
+                <Route path="calendar" element={<PlaceholderPage title="Calendar" />} />
+                <Route path="announcements" element={<PlaceholderPage title="Announcements" />} />
+                <Route path="profile" element={<PlaceholderPage title="Profile" />} />
+                <Route path="support" element={<PlaceholderPage title="Support" />} />
               </Route>
 
               {/* STUDENT DASHBOARD */}

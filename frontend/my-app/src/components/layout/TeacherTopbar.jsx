@@ -2,6 +2,7 @@ import ThemeToggle from "@/context/Toggle";
 import { useToggleStore } from "@/store/toggle";
 import { Menu, X } from "lucide-react";
 import React from "react";
+import { Link } from "react-router-dom";
 
 const TeacherTopbar = () => {
   const sidebarOpen = useToggleStore((s) => s.teacherSidebarOpened);
@@ -9,7 +10,7 @@ const TeacherTopbar = () => {
   const closeSidebar = useToggleStore((s) => s.closeTeacherSidebar);
 
   return (
-    <div className="relative flex justify-end w-full h-20 p-4 bg-white border-b md:hidden border-border dark:bg-muted">
+    <div className="sticky top-0 flex z-40 justify-end w-full h-16 p-4 bg-white border-b border-border dark:bg-muted">
       <div className="flex items-center justify-end gap-3">
         <div className="absolute z-10 md:hidden top-6 left-4">
           <button
@@ -20,7 +21,10 @@ const TeacherTopbar = () => {
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
-        <ThemeToggle />
+
+        <Link to="/teacher/select" className="px-3 py-1.5 text-sm border border-border rounded hover:bg-white/10">
+          Switch class
+        </Link>
       </div>
     </div>
   );

@@ -37,14 +37,16 @@ const TeacherDashboard = () => {
 
   return (
     <div className={`w-full`}>
-      <TeacherTopbar />
-
       <div className="flex">
         <TeacherSidebar />
         {/* Pages */}
-        <div className={`w-full min-h-[calc(100vh-128px)] overflow-y-auto no-scrollbar`}>
-          {/* <Breadcrumbs /> */}
-          <Outlet />
+        <div className="w-full">
+          <TeacherTopbar />
+          <div className={`w-full min-h-[calc(100vh-64px)] overflow-y-auto no-scrollbar`}>
+            {/* <Breadcrumbs /> */}
+
+            <Outlet />
+          </div>
         </div>
       </div>
     </div>
