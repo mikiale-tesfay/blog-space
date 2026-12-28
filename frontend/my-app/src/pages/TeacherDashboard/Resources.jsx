@@ -21,7 +21,7 @@ import React, { useEffect, useState } from "react";
 import UpdateResource from "./UpdateResource";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ResourceForm from "./ResourceForm";
-import StudentSidebar from "@/components/layout/StudentSidebar";
+import StudentNavbar from "@/components/layout/StudentNavbar";
 
 const Resources = () => {
   const navigate = useNavigate();
@@ -146,7 +146,7 @@ const Resources = () => {
     <div className="bg-white">
       {/* Back Header Nav */}
       {/* <div className="sticky top-0 z-50 flex items-center justify-between h-16 pr-3 w-full bg-white border-b border-gray-200 md:px-0"> */}
-      <StudentSidebar />
+      <StudentNavbar />
 
       {/* <Menu onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="" /> */}
       {/* </div> */}

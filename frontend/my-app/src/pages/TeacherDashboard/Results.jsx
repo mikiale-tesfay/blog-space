@@ -176,7 +176,7 @@ export default function Results() {
   const classes = ["Grade 10A", "Grade 10B", "Grade 11A", "Grade 11B"];
 
   return (
-    <div className="p-6 mx-auto bg-gray-50 min-h-screen">
+    <div className="p-6 mx-auto min-h-screen">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
@@ -220,11 +220,11 @@ export default function Results() {
               placeholder="Search students..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
             />
           </div>
 
-          <button className="flex items-center gap-1 border rounded-lg px-3 py-2 hover:bg-gray-50">
+          <button className="flex items-center gap-1 border border-gray-300 rounded-lg px-3 py-2 hover:bg-gray-50">
             <Filter size={16} /> Filter
           </button>
 
@@ -269,12 +269,12 @@ export default function Results() {
 
       {/* Table */}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 max-w-full overflow-x-auto">
+      <div className="bg-white rounded-xl shadow-sm border border-border max-w-full overflow-x-auto">
         <div className="">
           <table className="w-full border-collapse">
             {/* Header */}
             <thead>
-              <tr className="bg-gray-50 border-b-2 border-gray-200">
+              <tr className="bg-gray-50 border-b-2 border-border">
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase sticky left-0 bg-gray-50 z-10 min-w-[180px]">
                   <div className="flex items-center gap-2">
                     <GripVertical size={14} className="text-gray-300" />
@@ -313,9 +313,9 @@ export default function Results() {
                 const passed = isPassed(avg);
 
                 return (
-                  <tr key={student.id} className="border-b hover:bg-gray-50 transition">
+                  <tr key={student.id} className="border-b border-border hover:bg-gray-50 transition">
                     {/* Student Name */}
-                    <td className="px-4 py-2.5 sticky left-0 bg-white border-r hover:bg-gray-50 z-10">
+                    <td className="px-4 py-2.5 sticky left-0 bg-white border-r border-border hover:bg-gray-50 z-10">
                       <span className="font-medium text-gray-800">{student.name}</span>
                     </td>
 

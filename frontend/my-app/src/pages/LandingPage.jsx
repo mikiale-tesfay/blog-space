@@ -23,7 +23,7 @@ export default function LandingPage() {
     mount();
   }, [user?.role, navigate]);
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-orange-500/10 selection:text-gray-800">
+    <div className="min-h-screen bg-white text-slate-900 font-display selection:bg-orange-500/10 selection:text-gray-800">
       <HomeNavbar />
       {/* ================= HERO SECTION ================= */}
       <section className="relative pt-20 pb-28 px-6 lg:px-16 max-w-7xl mx-auto">

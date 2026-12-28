@@ -1,5 +1,5 @@
 import { API } from "@/api/Axios";
-import StudentSidebar from "@/components/layout/StudentSidebar";
+import StudentNavbar from "@/components/layout/StudentNavbar";
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -16,7 +16,7 @@ const Chapters = () => {
   }, [subjectId]);
   return (
     <>
-      <StudentSidebar />
+      <StudentNavbar />
       <div className="max-w-5xl py-3 mx-auto">
         <h2>Chapters</h2>
         <div>
