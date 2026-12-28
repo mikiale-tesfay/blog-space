@@ -5,18 +5,16 @@ export default function QuestionList({ questions, onMove, onEdit, onRemove }) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-sm font-semibold text-gray-700">Staged questions ({questions.length})</span>
-
       {questions.map((q, i) => (
         <div
           key={i}
-          className="relative shadow group flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white py-2.5 px-4 text-sm"
+          className="relative shadow group flex items-center justify-between gap-2 rounded-md border border-gray-200 bg-white py-2.5 px-4 text-sm"
         >
           <span className="min-w-0 overflow-hidden text-ellipsis line-clamp-3">
             {i + 1}. {q.question}
           </span>
 
-          <span className="hidden group-hover:flex shrink-0 gap-1 absolute right-0 top-0 bg-background px-3 py-2 rounded-lg border border-border">
+          <span className="hidden group-hover:flex shrink-0 gap-1 absolute right-0 top-0 bg-background px-3 py-2 rounded-md border border-border">
             <IconButton onClick={() => onMove(i, -1)} disabled={i === 0} title="Move up">
               <ArrowUp size={15} />
             </IconButton>

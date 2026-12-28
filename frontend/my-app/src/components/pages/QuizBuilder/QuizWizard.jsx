@@ -7,7 +7,7 @@ import QuestionsStep from "./QuestionsStep";
 import ReviewStep from "./ReviewStep";
 import SettingsStep from "./SettingsStep";
 import QuestionList from "./QuestionsList";
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import QuizTopbar from "./QuizTopbar";
 
 const STEPS = [
@@ -112,7 +112,7 @@ const QuizWizard = ({ classId: propClassId, subjectId: propSubjectId, onDone }) 
   }
 
   return (
-    <div className="px-3 md:flex items-start">
+    <div className="md:flex items-start">
       {/* Mobile backdrop */}
       {sidebarOpen && <div className="fixed inset-0 bg-black/40 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />}
 
@@ -123,14 +123,20 @@ const QuizWizard = ({ classId: propClassId, subjectId: propSubjectId, onDone }) 
         }`}
       >
         <div className="flex items-center justify-between">
-          <div className="text-xs font-semibold uppercase tracking-wide text-gray-400 px-2 pt-1">Questions</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-gray-400 px-2 pt-1 mb-3">Questions ({questions?.length})</div>
           <button type="button" className="md:hidden p-1 text-gray-500" onClick={() => setSidebarOpen(false)} aria-label="Close questions panel">
             <X size={18} />
           </button>
         </div>
 
         <div className="flex-1 h-full overflow-y-auto no-scrollbar max-h-[92%]">
-          <QuestionList questions={questions} onMove={handleMove} onEdit={handleEdit} onRemove={handleRemove} />
+          {questions?.length < 1 ? (
+            <div className="bg-white/60 rounded-xl h-full w-full flex items-center justify-center">
+              <p>No questions yet.</p>
+            </div>
+          ) : (
+            <QuestionList questions={questions} onMove={handleMove} onEdit={handleEdit} onRemove={handleRemove} />
+          )}
         </div>
         <button
           type="button"
@@ -155,7 +161,7 @@ const QuizWizard = ({ classId: propClassId, subjectId: propSubjectId, onDone }) 
           handleSubmit={handleSubmit}
         />
         {/* Step content */}
-        <div className="py-4">
+        <div className="py-4 px-3">
           {step === 0 && <SettingsStep settings={settings} onChange={updateSettings} />}
           {step === 1 && <QuestionsStep questions={questions} setQuestions={setQuestions} editIndex={editIndex} setEditIndex={setEditIndex} />}
           {step === 2 && <ReviewStep settings={settings} questions={questions} />}

@@ -1,13 +1,12 @@
 import Assessment from "../models/assessmentModel.js";
 
 export const createAssessment = async (req, res) => {
-  const { subjectId, title, description, instructions, tags, content, dueDate, classId } = req.body;
+  const { subjectId, title, tags, content, dueDate, classId } = req.body;
 
   await Assessment.create({
     classId,
     subjectId,
     title,
-    tags,
     content,
     createdBy: req.user._id,
     dueDate,

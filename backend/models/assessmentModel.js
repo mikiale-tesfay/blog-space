@@ -45,7 +45,6 @@ const assessmentSchema = mongoose.Schema(
       default: "draft",
     },
     title: String,
-    tags: [String],
     dueDate: Date,
 
     content: String,
